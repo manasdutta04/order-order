@@ -3,35 +3,52 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { MAX_RECORDING_SECONDS, useRecorder } from "@/hooks/useRecorder";
 import { hush, unlockVoice } from "@/lib/court/voice";
+import { ArrowIcon, CheckIcon, MicIcon } from "./Icons";
+import { LanguageSelect } from "./Pickers";
 
-/** One field, two ways in: hold a conversation by voice, or type. */
+/** One field, two ways in. Speaking leads until you type something; then sending does. */
 export function Composer({
   label,
   placeholder,
   submitLabel,
   autoFocus,
+  pickLanguage,
   onText,
   onClip,
 }: {
   label: string;
   placeholder: string;
   submitLabel: string;
+  /** Focus the field on devices with a real keyboard. Phones would cover the page. */
   autoFocus?: boolean;
+  pickLanguage?: boolean;
   onText: (text: string) => void;
   onClip: (clip: Blob) => void;
 }) {
   const id = useId();
+  const field = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const recorder = useRecorder(onClip);
   const live = recorder.status === "recording";
+  const typed = text.trim().length > 0;
+
+  useEffect(() => {
+    if (autoFocus && window.matchMedia("(pointer: fine)").matches) field.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
+
+  function record() {
+    hush();
+    unlockVoice();
+    void recorder.start();
+  }
 
   return (
     <div>
       <form
-        className="rounded-2xl bg-white p-2.5 text-ink ring-2 ring-ink"
+        className="rounded-[1.75rem] bg-white p-3 text-ink shadow-[0_18px_40px_-18px_rgb(20_21_15/0.45)] ring-ink transition-shadow focus-within:ring-2"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!text.trim()) return;
+          if (!typed) return;
           unlockVoice();
           onText(text);
           setText("");
@@ -41,19 +58,20 @@ export function Composer({
           {label}
         </label>
         {live ? (
-          <div className="flex h-24 items-center gap-4 px-3">
+          <div className="flex h-22 items-center gap-4 px-3">
             <Waveform analyser={recorder.analyser} />
-            <span className="w-16 shrink-0 pt-1 text-right font-semibold tabular-nums" role="timer">
-              {recorder.seconds} / {MAX_RECORDING_SECONDS}s
+            <span className="title shrink-0 text-2xl tabular-nums" role="timer" aria-label="Seconds left">
+              0:{String(Math.max(0, MAX_RECORDING_SECONDS - recorder.seconds)).padStart(2, "0")}
             </span>
           </div>
         ) : (
           <textarea
+            ref={field}
             id={id}
             value={text}
             rows={2}
             maxLength={600}
-            autoFocus={autoFocus}
+            enterKeyHint="send"
             placeholder={placeholder}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -62,28 +80,42 @@ export function Composer({
                 e.currentTarget.form?.requestSubmit();
               }
             }}
-            className="spoken block h-24 w-full resize-none bg-transparent px-3 pt-3 text-xl outline-none placeholder:text-mute"
+            className="spoken block h-22 w-full resize-none bg-transparent px-3 pt-2.5 text-xl outline-none placeholder:text-mute"
           />
         )}
         <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            className={`btn ${live ? "bg-skip text-white" : "btn-gold"}`}
-            disabled={recorder.status === "starting"}
-            onClick={() => {
-              if (live) return recorder.stop();
-              hush();
-              unlockVoice();
-              void recorder.start();
-            }}
-          >
-            {live ? <StopIcon /> : <MicIcon />}
-            {live ? "Done speaking" : "Speak"}
-          </button>
-          {!live && (
-            <button type="submit" className="btn btn-ink" disabled={!text.trim()}>
-              {submitLabel}
-            </button>
+          {live ? (
+            <>
+              <button type="button" className="btn hover:bg-mist" onClick={recorder.cancel}>
+                Discard
+              </button>
+              <button type="button" className="btn btn-gold grow sm:grow-0" onClick={recorder.stop}>
+                <CheckIcon />
+                Done speaking
+              </button>
+            </>
+          ) : (
+            <>
+              {pickLanguage ? <LanguageSelect compact /> : <span />}
+              <div className="flex min-w-0 gap-2">
+                <button
+                  type="button"
+                  className={`btn btn-gold ${typed ? "w-12 !px-0 !pt-0" : "!px-6"}`}
+                  aria-label="Speak"
+                  disabled={recorder.status === "starting"}
+                  onClick={record}
+                >
+                  <MicIcon />
+                  {!typed && "Speak"}
+                </button>
+                {typed && (
+                  <button type="submit" className="btn btn-ink !px-5">
+                    {submitLabel}
+                    <ArrowIcon size={20} />
+                  </button>
+                )}
+              </div>
+            </>
           )}
         </div>
       </form>
@@ -138,17 +170,4 @@ function Waveform({ analyser }: { analyser: AnalyserNode | null }) {
   }, [analyser]);
 
   return <canvas ref={canvas} className="h-16 min-w-0 flex-1" role="img" aria-label="Listening" />;
-}
-
-function MicIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="-mt-1">
-      <rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function StopIcon() {
-  return <span aria-hidden="true" className="-mt-1 size-3.5 rounded-[3px] bg-current" />;
 }
