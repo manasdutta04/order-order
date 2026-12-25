@@ -14,14 +14,14 @@ export const metadata: Metadata = {
   applicationName: "Order! Order!",
 };
 
-export const viewport: Viewport = { themeColor: "#ffb800" };
+export const viewport: Viewport = { themeColor: "#ffb800", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col pb-16 md:pb-0">
+      <body className="flex min-h-dvh flex-col pt-16">
         {/* The nav reads the URL, which case pages only know at request time. */}
-        <Suspense fallback={<div className="h-16" />}>
+        <Suspense>
           <SiteHeader />
         </Suspense>
         {children}
