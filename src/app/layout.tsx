@@ -1,46 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Martel, Rozha_One, Special_Elite } from "next/font/google";
+import { Suspense } from "react";
+import { SiteHeader, TabBar } from "@/components/SiteNav";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
-/** Display face: a heavy Indian didone that covers Latin and Devanagari. */
-const rozha = Rozha_One({
-  variable: "--font-rozha",
-  weight: "400",
-  subsets: ["latin", "devanagari"],
-});
-
-/** Typewriter face for court labels and case numbers. */
-const elite = Special_Elite({
-  variable: "--font-elite",
-  weight: "400",
-  subsets: ["latin"],
-});
-
-/** Reading face for statements and judgments, in Latin and Devanagari. */
-const martel = Martel({
-  variable: "--font-martel",
-  weight: ["400", "700", "900"],
-  subsets: ["latin", "devanagari"],
-});
-
 export const metadata: Metadata = {
-  title: "Order! Order! Before you order, your cart goes on trial",
+  title: {
+    default: "Order! Order! Put your cart on trial",
+    template: "%s · Order! Order!",
+  },
   description:
-    "Tell the court what you are about to buy, in your own language. A desi judge cross-examines you, a jury gives your regret odds, and you get a verdict: buy, skip, or agli tareekh.",
+    "Say what you are about to buy, in your own language. A judge questions you, shows your odds of regret, and rules: buy it, wait, or skip it.",
   applicationName: "Order! Order!",
 };
 
-export const viewport: Viewport = {
-  themeColor: "#26120b",
-};
+export const viewport: Viewport = { themeColor: "#ffb800" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${rozha.variable} ${elite.variable} ${martel.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${fontVariables} h-full antialiased`}>
+      <body className="flex min-h-full flex-col pb-16 md:pb-0">
+        {/* The nav reads the URL, which case pages only know at request time. */}
+        <Suspense fallback={<div className="h-16" />}>
+          <SiteHeader />
+        </Suspense>
+        {children}
+        <Suspense>
+          <TabBar />
+        </Suspense>
+      </body>
     </html>
   );
 }
