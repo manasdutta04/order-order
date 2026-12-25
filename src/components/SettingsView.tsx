@@ -2,34 +2,35 @@
 
 import { useState } from "react";
 import { clearRecords, setMonthlyIncome, useCourt } from "@/lib/court/store";
-import { JudgeCards, LanguageSelect } from "./Pickers";
+import { JudgeCards } from "./Pickers";
+import { LanguageGrid } from "./Tongues";
 
 export function SettingsView() {
   const { monthlyIncome, records } = useCourt();
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <main className="wrap flex-1 space-y-14 py-12 md:py-20">
-      <h1 className="display text-6xl md:text-8xl">Settings</h1>
+    <main className="wrap flex-1 space-y-16 py-9 md:space-y-20 md:py-16">
+      <h1 className="display text-7xl md:text-9xl">Settings</h1>
 
       <section>
-        <h2 className="title mb-5 text-3xl">Judge</h2>
+        <h2 className="display mb-6 text-5xl">Judge</h2>
         <JudgeCards />
       </section>
 
       <section>
-        <h2 className="title text-3xl">Language</h2>
-        <p className="mt-2 mb-4 max-w-[60ch]">The judge asks, listens and rules in this language.</p>
-        <LanguageSelect />
+        <h2 className="display text-5xl">Language</h2>
+        <p className="mt-3 mb-5 max-w-[60ch] text-lg">The judge asks, listens and rules in this language.</p>
+        <LanguageGrid />
       </section>
 
       <section>
-        <h2 className="title text-3xl">Monthly income</h2>
-        <p className="mt-2 mb-4 max-w-[60ch]">
+        <h2 className="display text-5xl">Monthly income</h2>
+        <p className="mt-3 mb-5 max-w-[60ch] text-lg">
           Optional. It helps the jury judge what you can afford, and shows prices in days of your work. It is saved in
           this browser and sent to Sarvam AI only with a case you start.
         </p>
-        <label className="inline-flex items-center gap-2 font-semibold">
+        <label className="flex h-16 w-full max-w-sm items-center gap-2 rounded-2xl bg-mist px-5 text-xl font-semibold ring-ink focus-within:ring-2">
           <span className="pt-1">₹</span>
           <span className="sr-only">Monthly income in rupees</span>
           <input
@@ -43,15 +44,15 @@ export function SettingsView() {
               const n = Number(e.target.value);
               setMonthlyIncome(Number.isFinite(n) && n > 0 ? Math.round(n) : null);
             }}
-            className="h-11 w-40 rounded-lg border-[1.5px] border-ink px-3 pt-1 tabular-nums placeholder:text-mute"
+            className="h-full min-w-0 flex-1 appearance-none bg-transparent pt-1 tabular-nums outline-none [appearance:textfield] placeholder:text-mute"
           />
-          <span className="pt-1">a month</span>
+          <span className="shrink-0 pt-1 text-base text-mute">a month</span>
         </label>
       </section>
 
       <section>
-        <h2 className="title text-3xl">Your data</h2>
-        <p className="mt-2 mb-4 max-w-[60ch]">
+        <h2 className="display text-5xl">Your data</h2>
+        <p className="mt-3 mb-5 max-w-[60ch] text-lg">
           {records.length === 0
             ? "No cases are stored in this browser."
             : `${records.length} ${records.length === 1 ? "case is" : "cases are"} stored in this browser and nowhere else.`}
@@ -69,12 +70,12 @@ export function SettingsView() {
               >
                 Delete them for good
               </button>
-              <button type="button" className="btn btn-line" onClick={() => setConfirming(false)}>
+              <button type="button" className="btn bg-mist hover:bg-line" onClick={() => setConfirming(false)}>
                 Keep them
               </button>
             </div>
           ) : (
-            <button type="button" className="btn btn-line" onClick={() => setConfirming(true)}>
+            <button type="button" className="btn bg-mist hover:bg-line" onClick={() => setConfirming(true)}>
               Delete all cases
             </button>
           ))}
