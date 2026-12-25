@@ -66,7 +66,7 @@ export function MiniDial({ value, colour, label }: { value: number; colour: stri
   return (
     <span className="relative grid size-14 shrink-0 place-items-center">
       <svg viewBox="0 0 48 48" aria-hidden="true" className="absolute inset-0 -rotate-90" fill="none" strokeWidth="5">
-        <circle cx="24" cy="24" r="20" stroke="#14150f" strokeOpacity="0.1" />
+        <circle cx="24" cy="24" r="20" stroke="var(--ink)" strokeOpacity="0.1" />
         <circle cx="24" cy="24" r="20" stroke={colour} strokeLinecap="round" strokeDasharray={`${(value * round).toFixed(1)} ${round.toFixed(1)}`} />
       </svg>
       <span className="title pt-0.5 text-base tabular-nums">{label}</span>

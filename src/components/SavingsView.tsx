@@ -32,7 +32,7 @@ export function SavingsView() {
 
   return (
     <main className="flex-1">
-      <section className="bg-marigold">
+      <section className="bg-accent">
         <div className="wrap py-9 md:py-16">
           <h1 className="text-2xl font-semibold">Money you didn’t spend</h1>
           <p className="display mt-3 text-[clamp(6rem,21vw,17rem)] tabular-nums">{rupees(saved)}</p>
