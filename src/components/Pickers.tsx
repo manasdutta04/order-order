@@ -7,13 +7,6 @@ import type { JudgeId, LangCode } from "@/lib/court/types";
 import { hush, say, unlockVoice, useVoice } from "@/lib/court/voice";
 import { JudgePortrait } from "./JudgePortrait";
 
-/** Colour behind each judge. */
-export const BACKDROP: Record<JudgeId, string> = {
-  mummy: "bg-[#ffd98a]",
-  ca: "bg-[#c4dbe0]",
-  dost: "bg-[#d5d2f5]",
-};
-
 export function LanguageSelect({ compact = false }: { compact?: boolean }) {
   const { lang } = useCourt();
   return (
@@ -39,11 +32,11 @@ export function LanguageSelect({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Three faces in a row. The pressed one hears your case. */
+/** Six faces. The pressed one hears your case. */
 export function JudgeTabs({ onPick }: { onPick?: () => void }) {
   const { judge } = useCourt();
   return (
-    <div role="group" aria-label="Judge" className="grid grid-cols-3 gap-2">
+    <div role="group" aria-label="Judge" className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
       {JUDGE_IDS.map((id) => {
         const on = id === judge;
         return (
@@ -55,12 +48,12 @@ export function JudgeTabs({ onPick }: { onPick?: () => void }) {
               setJudge(id);
               onPick?.();
             }}
-            className={`flex min-w-0 flex-col items-center gap-2 rounded-3xl p-2 pb-2.5 text-[0.9375rem] leading-tight font-semibold transition-colors sm:flex-row sm:rounded-full sm:p-1.5 sm:pr-4 ${
-              on ? "bg-white text-ink" : "bg-white/12 text-white hover:bg-white/22"
+            className={`flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1 pt-2 pb-1.5 text-sm leading-tight font-semibold transition-colors active:scale-95 ${
+              on ? "bg-white text-ink" : "bg-white/8 text-white hover:bg-white/18"
             }`}
           >
-            <JudgeFace judge={id} className="size-12" />
-            <span className="sm:pt-0.5 sm:text-left">{JUDGES[id].title}</span>
+            <JudgeFace judge={id} className="size-13" />
+            <span className="sm:max-w-[7ch]">{JUDGES[id].title}</span>
           </button>
         );
       })}
@@ -71,7 +64,7 @@ export function JudgeTabs({ onPick }: { onPick?: () => void }) {
 /** Head-and-collar crop in a circle. */
 export function JudgeFace({ judge, className }: { judge: JudgeId; className: string }) {
   return (
-    <span className={`block shrink-0 overflow-hidden rounded-full ${BACKDROP[judge]} ${className}`}>
+    <span data-judge={judge} className={`block shrink-0 overflow-hidden rounded-full bg-accent ${className}`}>
       <JudgePortrait judge={judge} className="mt-[2%] w-full scale-110" />
     </span>
   );
@@ -130,7 +123,7 @@ export function JudgeCards() {
         const on = id === judge;
         const talking = voice.line === SAMPLE[id] && voice.status === "speaking";
         return (
-          <article key={id} className={`flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] md:w-auto ${BACKDROP[id]}`}>
+          <article key={id} data-judge={id} className="flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.75rem] bg-accent md:w-auto">
             <JudgePortrait judge={id} talking={talking} className="mx-auto mt-6 -mb-1 w-[78%]" />
             <div className="flex grow flex-col bg-ink p-6 text-white on-dark">
               <h3 className="title text-3xl">{j.title}</h3>
