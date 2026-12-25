@@ -4,7 +4,9 @@ import Link from "next/link";
 import { hearingTime, percent, rupees } from "@/lib/court/format";
 import { useCourt, useNow } from "@/lib/court/store";
 import type { CourtRecord } from "@/lib/court/store";
-import { RULING } from "./CaseReport";
+import { MiniDial } from "./Dial";
+import { JudgePortrait } from "./JudgePortrait";
+import { RULING } from "./ruling";
 import { NewCaseLink } from "./SiteNav";
 
 export function CasesList() {
@@ -20,10 +22,11 @@ export function CasesList() {
   const closed = records.filter((r) => r.outcome !== "pending");
 
   return (
-    <main className="wrap flex-1 py-12 md:py-20">
-      <h1 className="display text-6xl md:text-8xl">Cases</h1>
+    <main className="wrap flex-1 py-9 md:py-16">
+      <h1 className="display text-7xl md:text-9xl">Cases</h1>
       {records.length === 0 ? (
-        <div className="mt-8 max-w-[44ch]">
+        <div className="mt-6 max-w-[44ch]">
+          <JudgePortrait judge="ca" className="mb-6 w-56" />
           <p className="text-xl">
             Nothing has come before the court yet. Your verdicts, and the purchases you are waiting on, will be listed
             here.
@@ -31,7 +34,7 @@ export function CasesList() {
           <NewCaseLink className="btn btn-gold mt-8">Start your first case</NewCaseLink>
         </div>
       ) : (
-        <div className="mt-12 space-y-16">
+        <div className="mt-9 space-y-12 md:mt-12">
           <Group title="Needs your answer" rows={due} now={now} />
           <Group title="Waiting for a hearing" rows={waiting} now={now} />
           <Group title="Closed" rows={closed} now={now} />
@@ -52,24 +55,24 @@ function Group({ title, rows, now }: { title: string; rows: CourtRecord[]; now: 
   if (rows.length === 0) return null;
   return (
     <section>
-      <h2 className="title text-2xl">{title}</h2>
-      <ul className="mt-3 divide-y divide-line border-y border-line">
+      <h2 className="title text-2xl">
+        {title} <span className="text-mute tabular-nums">{rows.length}</span>
+      </h2>
+      <ul className="mt-2 divide-y divide-line">
         {rows.map((r) => (
           <li key={r.id}>
             <Link
               href={`/cases/${r.id}`}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-0.5 pt-4 pb-3 hover:bg-mist md:grid-cols-[1fr_8rem_9rem_7rem_11rem]"
+              className="-mx-3 flex items-center gap-4 rounded-2xl px-3 py-4 transition-colors hover:bg-mist active:bg-mist md:gap-6"
             >
-              <span className="truncate text-xl font-semibold first-letter:uppercase">{r.facts.item}</span>
-              <span className="text-right text-lg font-semibold tabular-nums">
-                {r.facts.price === null ? "" : rupees(r.facts.price)}
+              <MiniDial value={r.jury.regret} colour={RULING[r.verdict.ruling].hex} label={percent(r.jury.regret)} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate pt-1 text-xl leading-tight font-semibold first-letter:uppercase">{r.facts.item}</span>
+                <span className="block truncate text-mute">
+                  {RULING[r.verdict.ruling].title.replace(".", "")} · {status(r, now)}
+                </span>
               </span>
-              <span className="flex items-baseline gap-2">
-                <span aria-hidden="true" className={`size-3 rounded-full ${RULING[r.verdict.ruling].dot}`} />
-                {RULING[r.verdict.ruling].title.replace(".", "")}
-              </span>
-              <span className="hidden text-mute tabular-nums md:block">{percent(r.jury.regret)} regret</span>
-              <span className="text-right text-mute">{status(r, now)}</span>
+              <span className="title shrink-0 text-2xl tabular-nums md:text-3xl">{r.facts.price === null ? "" : rupees(r.facts.price)}</span>
             </Link>
           </li>
         ))}
