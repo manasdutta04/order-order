@@ -18,7 +18,11 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
+  /** Live view of the microphone signal, for drawing a waveform. */
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+
   const recorder = useRef<MediaRecorder | null>(null);
+  const context = useRef<AudioContext | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const tick = useRef<number | undefined>(undefined);
   const cap = useRef<number | undefined>(undefined);
@@ -34,6 +38,8 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
     recorder.current = null;
+    void context.current?.close();
+    context.current = null;
   }
 
   // Let go of the microphone if the component goes away mid-recording.
@@ -66,12 +72,20 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
       rec.onstop = () => {
         const clip = new Blob(chunks, { type: rec.mimeType || mimeType || "audio/webm" });
         release();
+        setAnalyser(null);
         setStatus("idle");
         if (clip.size > 0) deliver.current(clip);
       };
 
       recorder.current = rec;
       rec.start();
+
+      const ctx = new AudioContext();
+      const node = ctx.createAnalyser();
+      node.fftSize = 512;
+      ctx.createMediaStreamSource(media).connect(node);
+      context.current = ctx;
+      setAnalyser(node);
 
       const startedAt = Date.now();
       setSeconds(0);
@@ -93,5 +107,5 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
     }
   }
 
-  return { status, seconds, error, start, stop };
+  return { status, seconds, error, analyser, start, stop };
 }
