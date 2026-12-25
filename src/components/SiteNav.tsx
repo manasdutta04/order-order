@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { rupees } from "@/lib/court/format";
-import { totalSaved, useCourt, useNow } from "@/lib/court/store";
+import { getCourt, totalSaved, useCourt, useNow } from "@/lib/court/store";
 import { resetTrial } from "@/lib/court/trial";
 import { CasesIcon, CloseIcon, HomeIcon, MicIcon, RupeeIcon, SettingsIcon } from "./Icons";
 
@@ -33,8 +33,8 @@ function Logo({ dark }: { dark: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="Order! Order! home">
       <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="18" fill={dark ? "#ffb800" : "#14150f"} />
-        <g fill={dark ? "#14150f" : "#ffb800"}>
+        <rect width="64" height="64" rx="18" fill={dark ? "var(--accent)" : "var(--ink)"} />
+        <g fill={dark ? "var(--ink)" : "var(--accent)"}>
           <path d="M17 12h12l-2 27h-8z" />
           <circle cx="23" cy="48" r="5" />
           <path d="M35 12h12l-2 27h-8z" />
@@ -49,7 +49,7 @@ function Logo({ dark }: { dark: boolean }) {
 /** Stays at the top of every page. Takes on the hero's colour until you scroll. */
 export function SiteHeader() {
   const path = usePathname();
-  const { records } = useCourt();
+  const { records, judge } = useCourt();
   const ready = useNow() !== null;
   const scrolled = useSyncExternalStore(onScroll, () => window.scrollY > 12, () => false);
   const saved = totalSaved(records);
@@ -58,8 +58,15 @@ export function SiteHeader() {
   const skin = trial
     ? "on-dark border-white/15 bg-ink text-white"
     : gold
-      ? "border-transparent bg-marigold"
+      ? "border-transparent bg-accent"
       : "border-line bg-white";
+
+  // The page wears the judge's colours. The script in layout.tsx does the first paint.
+  useEffect(() => {
+    document.documentElement.dataset.judge = getCourt().judge;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent-target");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", accent || "#ffb800");
+  }, [judge]);
 
   return (
     <header className={`fixed inset-x-0 top-0 z-30 border-b transition-colors duration-200 ${skin}`}>
@@ -131,7 +138,7 @@ export function TabBar() {
               <NewCaseLink
                 key="new"
                 label="New case"
-                className="-mt-5 grid size-16 place-items-center place-self-center rounded-full bg-ink text-marigold ring-[5px] ring-white transition-transform active:scale-90"
+                className="-mt-5 grid size-16 place-items-center place-self-center rounded-full bg-ink text-accent ring-[5px] ring-white transition-transform active:scale-90"
               >
                 <MicIcon size={27} />
               </NewCaseLink>
@@ -147,7 +154,7 @@ export function TabBar() {
                 on ? "text-ink" : "text-mute"
               }`}
             >
-              <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${on ? "bg-marigold" : ""}`}>
+              <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${on ? "bg-accent" : ""}`}>
                 <t.Icon />
               </span>
               {t.label}
