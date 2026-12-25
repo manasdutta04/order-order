@@ -140,7 +140,7 @@ function Waveform({ analyser }: { analyser: AnalyserNode | null }) {
     const scale = window.devicePixelRatio || 1;
     el.width = el.clientWidth * scale;
     el.height = el.clientHeight * scale;
-    ctx.fillStyle = "#14150f";
+    ctx.fillStyle = getComputedStyle(el).color;
 
     const signal = new Uint8Array(analyser.fftSize);
     const bar = 4 * scale;
