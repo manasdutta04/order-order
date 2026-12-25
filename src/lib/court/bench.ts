@@ -133,3 +133,26 @@ export function voiceFor(lang: LangCode, judge: JudgeId): Voice {
 
 /** The court asks at most this many questions before the jury decides. */
 export const MAX_QUESTIONS = 2;
+
+/** What each judge says when you ask to hear them. */
+export const SAMPLE: Record<JudgeId, string> = {
+  mummy: "बेटा, घर पे पहले से है ना? फिर नया क्यों चाहिए?",
+  ca: "पहले यह बताओ, EMI कितने महीने की है? Resale value सोची है?",
+  dost: "भाई, सच बोल। दो हफ्ते बाद यह अलमारी में पड़ा मिलेगा।",
+};
+
+/** "Do you really need this?" in every language the court speaks. */
+export const THE_QUESTION: Record<LangCode, string> = {
+  hinglish: "यह सच में need है क्या?",
+  "hi-IN": "क्या यह सच में ज़रूरी है?",
+  "en-IN": "Do you really need this?",
+  "bn-IN": "এটা কি সত্যিই দরকার?",
+  "gu-IN": "શું આ ખરેખર જરૂરી છે?",
+  "kn-IN": "ಇದು ನಿಜವಾಗಿಯೂ ಬೇಕಾ?",
+  "ml-IN": "ഇത് ശരിക്കും വേണോ?",
+  "mr-IN": "हे खरंच गरजेचं आहे का?",
+  "od-IN": "ଏହା ପ୍ରକୃତରେ ଦରକାର କି?",
+  "pa-IN": "ਕੀ ਇਹ ਸੱਚਮੁੱਚ ਜ਼ਰੂਰੀ ਹੈ?",
+  "ta-IN": "இது உண்மையிலேயே தேவையா?",
+  "te-IN": "ఇది నిజంగా అవసరమా?",
+};
