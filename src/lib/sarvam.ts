@@ -3,17 +3,22 @@
  * Server only: it reads SARVAM_API_KEY, which must never reach the browser.
  */
 import { SarvamAIClient, SarvamAIError, SarvamAITimeoutError } from "sarvamai";
+import type { SarvamAI } from "sarvamai";
 
-/** The Sarvam models the court runs on. */
+/**
+ * The Sarvam models the court runs on.
+ * The Bulbul voice model is chosen per judge and language in court/bench.ts.
+ */
 export const MODELS = {
   /** Saaras v4, speech to text: hears the buyer. */
   hear: "saaras:v4",
-  /** Bulbul v4 Flash, text to speech: the judge's voice. */
-  speak: "bulbul:v4-flash",
-  /** Sarvam 105B Conversations, tuned for live dialogue: the cross-examination. */
-  examine: "sarvam-105b-conversations",
-  /** Sarvam 105B, the reasoning model: writes the judgment. */
-  judge: "sarvam-105b",
+  /**
+   * Sarvam 105B Conversations: the judge's mind, for both the questions and the judgment.
+   * This variant is tuned for live dialogue and does not pause to reason, so it answers in
+   * well under a second. The reasoning variant (`sarvam-105b`) spent its whole token budget
+   * thinking about a three-sentence judgment and returned nothing.
+   */
+  judge: "sarvam-105b-conversations",
   /** Sarvam Prism on the Decisions API: the jury. */
   jury: "sarvam-prism",
 } as const;
@@ -81,11 +86,26 @@ export function errorResponse(e: unknown): Response {
 }
 
 interface ChatOptions {
-  model: typeof MODELS.examine | typeof MODELS.judge;
+  model: typeof MODELS.judge;
   system: string;
   user: string;
   temperature?: number;
   maxTokens?: number;
+}
+
+/** The reply text, or null when the model returned none. The reason goes to the server log. */
+function replyText(res: SarvamAI.CreateChatCompletionV2Response, model: string): string | null {
+  const choice = res.choices[0];
+  const text = choice?.message?.content?.trim();
+  if (text) return text;
+  console.error("[court] empty reply", {
+    model,
+    finish_reason: choice?.finish_reason,
+    usage: res.usage,
+    reasoning_chars: choice?.message?.reasoning_content?.length ?? 0,
+    refusal: choice?.message?.refusal ?? null,
+  });
+  return null;
 }
 
 /** Plain-text reply from Sarvam 105B. */
@@ -97,17 +117,26 @@ export async function chatText(opts: ChatOptions): Promise<string> {
       { role: "user", content: opts.user },
     ],
     temperature: opts.temperature ?? 0.7,
-    max_tokens: opts.maxTokens ?? 1200,
+    max_tokens: opts.maxTokens ?? 500,
   });
-  const text = res.choices[0]?.message?.content?.trim();
+  const text = replyText(res, opts.model);
   if (!text) throw new CourtError("empty_reply", "The judge was lost for words. Please try again.", 502);
   return text;
 }
 
-/** Reply from Sarvam 105B constrained to a JSON schema. */
-export async function chatJson<T>(
-  opts: ChatOptions & { schemaName: string; schema: Record<string, unknown> },
-): Promise<T> {
+type JsonOptions = ChatOptions & { schemaName: string; schema: Record<string, unknown> };
+
+/** Reply from Sarvam 105B constrained to a JSON schema. An unusable reply is asked for once more. */
+export async function chatJson<T>(opts: JsonOptions): Promise<T> {
+  try {
+    return await chatJsonOnce<T>(opts);
+  } catch (e) {
+    if (e instanceof CourtError && (e.code === "bad_reply" || e.code === "empty_reply")) return chatJsonOnce<T>(opts);
+    throw e;
+  }
+}
+
+async function chatJsonOnce<T>(opts: JsonOptions): Promise<T> {
   const res = await sarvam().chat.completionsV2({
     model: opts.model,
     messages: [
@@ -121,11 +150,17 @@ export async function chatJson<T>(
       json_schema: { name: opts.schemaName, strict: true, schema: opts.schema },
     },
   });
-  const raw = res.choices[0]?.message?.content;
+  const raw = replyText(res, opts.model);
   if (!raw) throw new CourtError("empty_reply", "The court clerk returned a blank page. Please try again.", 502);
   try {
     return JSON.parse(raw) as T;
   } catch {
+    console.error("[court] unreadable JSON", {
+      finish_reason: res.choices[0]?.finish_reason,
+      completion_tokens: res.usage?.completion_tokens,
+      start: raw.slice(0, 200),
+      end: raw.slice(-160),
+    });
     throw new CourtError("bad_reply", "The court clerk's notes were unreadable. Please try again.", 502);
   }
 }
