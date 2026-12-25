@@ -14,7 +14,8 @@ export function SettingsView() {
       <h1 className="display text-7xl md:text-9xl">Settings</h1>
 
       <section>
-        <h2 className="display mb-6 text-5xl">Judge</h2>
+        <h2 className="display text-5xl">Judge</h2>
+        <p className="mt-3 mb-6 max-w-[60ch] text-lg">Each one has their own voice and temper. The whole app wears your judge’s colours.</p>
         <JudgeCards />
       </section>
 
