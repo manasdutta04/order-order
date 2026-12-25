@@ -27,6 +27,7 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
   const tick = useRef<number | undefined>(undefined);
   const cap = useRef<number | undefined>(undefined);
   const deliver = useRef(onRecorded);
+  const discard = useRef(false);
 
   useEffect(() => {
     deliver.current = onRecorded;
@@ -49,8 +50,15 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
     if (recorder.current?.state === "recording") recorder.current.stop();
   }
 
+  /** Stops without sending anything. */
+  function cancel() {
+    discard.current = true;
+    stop();
+  }
+
   async function start() {
     setError(null);
+    discard.current = false;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setError("This browser cannot record audio. Type it instead.");
       return;
@@ -74,7 +82,7 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
         release();
         setAnalyser(null);
         setStatus("idle");
-        if (clip.size > 0) deliver.current(clip);
+        if (clip.size > 0 && !discard.current) deliver.current(clip);
       };
 
       recorder.current = rec;
@@ -107,5 +115,5 @@ export function useRecorder(onRecorded: (clip: Blob) => void) {
     }
   }
 
-  return { status, seconds, error, analyser, start, stop };
+  return { status, seconds, error, analyser, start, stop, cancel };
 }
