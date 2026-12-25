@@ -4,7 +4,7 @@
  * the case, and either asks its next question or says it has heard enough.
  */
 import { MAX_QUESTIONS } from "@/lib/court/bench";
-import { EXAMINE_SCHEMA, examinePrompt } from "@/lib/court/prompts";
+import { examinePrompt, examineSchema } from "@/lib/court/prompts";
 import type { ExamineResponse } from "@/lib/court/types";
 import { asCategory, asExchanges, asJudge, asLang, asPrice, asText, guard, readJson } from "@/lib/guard";
 import { chatJson, errorResponse, MODELS } from "@/lib/sarvam";
@@ -16,6 +16,7 @@ interface ClerkNotes {
   price_inr?: unknown;
   category?: unknown;
   reason?: unknown;
+  heard_enough?: unknown;
   question?: unknown;
 }
 
@@ -32,16 +33,17 @@ export async function POST(req: Request) {
     const statement = asText(body.statement, "your statement", 800);
     const exchanges = asExchanges(body.exchanges);
 
+    const mayAsk = exchanges.length < MAX_QUESTIONS;
     const notes = await chatJson<ClerkNotes>({
-      model: MODELS.examine,
+      model: MODELS.judge,
       ...examinePrompt(judge, lang, statement, exchanges),
       schemaName: "case_notes",
-      schema: EXAMINE_SCHEMA,
+      schema: examineSchema(mayAsk),
       temperature: 0.5,
       maxTokens: 400,
     });
 
-    const question = exchanges.length < MAX_QUESTIONS ? text(notes.question, "", 300) : "";
+    const question = mayAsk && notes.heard_enough !== true ? text(notes.question, "", 300) : "";
 
     const response: ExamineResponse = {
       facts: {
