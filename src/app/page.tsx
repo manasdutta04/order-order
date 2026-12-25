@@ -1,11 +1,13 @@
-import { HeroBench } from "@/components/HeroBench";
+import { HeroPanel, HeroPortrait } from "@/components/HeroBench";
 import { MicIcon } from "@/components/Icons";
+import { JudgePortrait } from "@/components/JudgePortrait";
 import { JuryPanel, RegretDial } from "@/components/JuryPanel";
 import { JudgeFace } from "@/components/Pickers";
 import { RuleBook } from "@/components/RuleBook";
 import { NewCaseLink } from "@/components/SiteNav";
 import { StartCase } from "@/components/StartCase";
 import { Tongues } from "@/components/Tongues";
+import { JUDGE_IDS } from "@/lib/court/types";
 import type { JuryFindings } from "@/lib/court/types";
 
 /** Output of a real run of the app on 25 December 2026. Nothing here is made up. */
@@ -27,20 +29,23 @@ const REAL_CASE = {
 export default function Home() {
   return (
     <main className="flex-1">
-      <section className="overflow-hidden bg-marigold">
-        <div className="wrap grid gap-14 pt-8 md:pt-12 lg:min-h-[min(calc(100dvh-4rem),54rem)] lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-4">
-          <div className="enter min-w-0 self-center lg:pb-12">
-            <h1 className="display text-[clamp(5.25rem,12.5vw,10.5rem)]">Put your cart on trial.</h1>
-            <p className="mt-6 max-w-[36ch] text-xl leading-snug md:text-2xl md:leading-snug">
+      <section className="overflow-hidden bg-accent">
+        {/* Phone: headline, judge, reply box, then the bench. Desktop: words left, judge right. */}
+        <div className="wrap grid grid-cols-1 pt-4 lg:min-h-[min(calc(100dvh-4rem),58rem)] lg:grid-cols-[1.12fr_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-16 lg:pt-0">
+          <div className="enter lg:self-end lg:pt-[max(2.5rem,11svh)]">
+            <h1 className="display text-[min(22.5vw,11.5rem)] lg:text-[min(10.6vw,9.6rem)]">
+              <span className="block whitespace-nowrap">Put your</span>
+              <span className="block whitespace-nowrap">cart on trial.</span>
+            </h1>
+            <p className="mt-4 max-w-[38ch] text-lg leading-snug md:text-2xl md:leading-snug lg:mt-6">
               Say what you want to buy. A judge questions you out loud, then rules: buy it, wait, or skip it.
             </p>
-            <div className="mt-7 max-w-[36rem]">
-              <StartCase />
-            </div>
           </div>
-          <div className="flex items-end">
-            <HeroBench />
+          <HeroPortrait className="lg:col-start-2 lg:row-span-2 lg:row-start-1" />
+          <div className="relative -mt-6 min-w-0 lg:row-span-2 lg:mt-8 lg:pb-12">
+            <StartCase />
           </div>
+          <HeroPanel className="mt-7 lg:col-start-2 lg:row-start-3 lg:mt-0" />
         </div>
       </section>
 
@@ -89,20 +94,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wrap flex flex-col items-start gap-8 py-20 md:flex-row md:items-end md:justify-between md:py-28">
-        <h2 className="display max-w-[9ch] text-7xl md:text-9xl">So, what’s in the cart?</h2>
-        <NewCaseLink className="btn btn-gold !min-h-16 !px-9 text-xl">
-          <MicIcon size={24} />
-          Start a case
-        </NewCaseLink>
-      </section>
-
-      <footer className="border-t border-line">
-        <div className="wrap flex flex-col gap-2 py-8 text-sm text-mute md:flex-row md:justify-between md:gap-10">
-          <p>Runs on Sarvam Prism, Sarvam 105B, Saaras v4 and Bulbul.</p>
-          <p>Your cases stay in this browser. This is not financial advice.</p>
+      <section className="overflow-hidden bg-accent">
+        <div className="wrap flex flex-col items-start gap-7 pt-20 md:flex-row md:items-end md:justify-between md:pt-28">
+          <h2 className="display max-w-[8ch] text-[min(21vw,10rem)] lg:text-[10rem]">So, what’s in the cart?</h2>
+          <NewCaseLink className="btn btn-ink !min-h-16 !px-9 text-xl md:mb-4">
+            <MicIcon size={24} />
+            Start a case
+          </NewCaseLink>
         </div>
-      </footer>
+        {/* The full bench, standing behind the footer */}
+        <div aria-hidden="true" className="mx-auto mt-10 -mb-px flex max-w-[88rem] items-end justify-center md:mt-14">
+          {JUDGE_IDS.map((id) => (
+            <JudgePortrait key={id} judge={id} className="-mx-[3.5%] w-[34%] min-w-0 shrink-0 max-md:nth-[n+4]:hidden md:-mx-[1.4%] md:w-[19%]" />
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
