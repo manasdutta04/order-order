@@ -16,7 +16,7 @@ import type {
 } from "./types";
 
 /**
- * pending: adjourned, waiting for its next hearing.
+ * pending: the buyer has not said what they did yet.
  * dropped: the buyer did not buy it. Its price counts as saved.
  * bought:  the buyer bought it.
  */
@@ -108,6 +108,9 @@ function update(change: (state: CourtState) => CourtState): void {
   listeners.forEach((listener) => listener());
 }
 
+/** Current state, for code outside React. */
+export const getCourt = (): CourtState => getSnapshot();
+
 export function useCourt(): CourtState {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
@@ -124,6 +127,9 @@ export const closeRecord = (id: string, outcome: Outcome) =>
     ...s,
     records: s.records.map((r) => (r.id === id ? { ...r, outcome } : r)),
   }));
+
+/** Forgets every case. Judge, language and income stay. */
+export const clearRecords = () => update((s) => ({ ...s, records: [] }));
 
 /** Rupees the buyer kept by not buying things the court heard. */
 export function totalSaved(records: CourtRecord[]): number {
