@@ -15,7 +15,7 @@ import { useVoice } from "@/lib/court/voice";
 import { ShareIcon } from "./Icons";
 import { JudgePortrait } from "./JudgePortrait";
 import { JuryPanel, RegretDial, Row } from "./JuryPanel";
-import { BACKDROP, HearButton } from "./Pickers";
+import { HearButton } from "./Pickers";
 import { RULING } from "./ruling";
 import { NewCaseLink } from "./SiteNav";
 
@@ -148,12 +148,12 @@ function Judgment({ record }: { record: CourtRecord }) {
 
   return (
     <section aria-label={`Judgment by ${title}`} className="grid overflow-hidden rounded-[1.75rem] bg-white shadow-[0_18px_50px_-20px_rgb(20_21_15/0.4)] sm:grid-cols-[13rem_1fr]">
-      <div className={`hidden items-end sm:flex ${BACKDROP[record.judge]}`}>
+      <div data-judge={record.judge} className="hidden items-end bg-accent sm:flex">
         <JudgePortrait judge={record.judge} talking={talking} className="-mb-1 w-full scale-110 origin-bottom" />
       </div>
       <div className="p-6 md:p-8">
         <div className="flex items-center gap-3">
-          <span className={`block size-14 shrink-0 overflow-hidden rounded-full sm:hidden ${BACKDROP[record.judge]}`}>
+          <span data-judge={record.judge} className="block size-14 shrink-0 overflow-hidden rounded-full bg-accent sm:hidden">
             <JudgePortrait judge={record.judge} talking={talking} className="w-full scale-110" />
           </span>
           <h2 className="title text-2xl">{title}</h2>
@@ -201,7 +201,7 @@ function Decision({ record, now }: { record: CourtRecord; now: number }) {
     <section
       aria-label="Your decision"
       className={`flex flex-col justify-between gap-6 rounded-[1.75rem] p-6 shadow-[0_18px_50px_-20px_rgb(20_21_15/0.4)] md:p-8 ${
-        outcome === "dropped" ? "bg-marigold" : "on-dark bg-ink text-white"
+        outcome === "dropped" ? "bg-accent" : "on-dark bg-ink text-white"
       }`}
     >
       <div>
@@ -211,7 +211,7 @@ function Decision({ record, now }: { record: CourtRecord; now: number }) {
             {timeLeft(hearingAt - now)} left to sleep on it.
             <span aria-hidden="true" className="mt-3 block h-2 overflow-hidden rounded-full bg-white/20">
               <span
-                className="block h-full rounded-full bg-marigold"
+                className="block h-full rounded-full bg-accent"
                 style={{ width: `${Math.max(2, ((now - record.filedAt) / (hearingAt - record.filedAt)) * 100)}%` }}
               />
             </span>
