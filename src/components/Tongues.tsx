@@ -19,7 +19,7 @@ export function Tongues() {
           key={lang}
           lang={htmlLang(lang)}
           aria-live="polite"
-          className="enter flex min-h-[2.5em] items-end text-[clamp(2.75rem,7vw,5.5rem)] leading-[1.2] font-bold text-marigold"
+          className="enter flex min-h-[2.5em] items-end text-[clamp(2.75rem,7vw,5.5rem)] leading-[1.2] font-bold text-accent"
         >
           {THE_QUESTION[lang]}
         </p>

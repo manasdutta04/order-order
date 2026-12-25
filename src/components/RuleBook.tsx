@@ -90,7 +90,7 @@ function Switch({ label, on, set }: { label: string; on: boolean; set: (on: bool
     >
       <span className="pt-0.5">{label}</span>
       <span aria-hidden="true" className={`flex h-8 w-14 shrink-0 rounded-full p-1 transition-colors ${on ? "bg-ink" : "bg-ink/25"}`}>
-        <span className={`size-6 rounded-full transition-transform duration-200 ${on ? "translate-x-6 bg-marigold" : "bg-white"}`} />
+        <span className={`size-6 rounded-full transition-transform duration-200 ${on ? "translate-x-6 bg-accent" : "bg-white"}`} />
       </span>
     </button>
   );
