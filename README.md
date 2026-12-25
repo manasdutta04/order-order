@@ -11,7 +11,7 @@ Status: work in progress, being built during hackathon week (25 to 29 December 2
 ## How a trial works
 
 1. **Say it.** Tell the court what you want to buy, what it costs and why, by voice or by typing, in Hinglish, Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu.
-2. **Get questioned.** The judge asks up to two pointed questions out loud. Choose Justice Mummy, CA Uncle or Savage Dost.
+2. **Get questioned.** The judge asks up to two pointed questions out loud. Six judges sit on the bench: Justice Mummy, CA Uncle, Savage Dost, Dadi Ji, Padosi Aunty and Filmy Vakil. Each has their own voice, and the whole app takes on the colours of the one you pick.
 3. **The jury.** Sarvam Prism answers five questions about the purchase with a probability for each: regret within 30 days, what kind of purchase it is, how long it can wait, whether you can afford it, and whether you already own one that works.
 4. **The verdict.** A fixed rule book turns those numbers into a ruling: **Buy it**, **Not today** (agli tareekh: wait 24 hours to 30 days, depending on the price) or **Skip it**. The judge explains it in your language and reads it to you.
 5. **What you did.** Mark whether you bought it. Only money you say you did not spend counts as saved.
@@ -33,7 +33,7 @@ Status: work in progress, being built during hackathon week (25 to 29 December 2
 | Saaras | `saaras:v4` | [`src/app/api/hear/route.ts`](src/app/api/hear/route.ts) | Speech to text in `codemix` mode, so "naye Jordans, 12 hazaar ke" comes out the way it was said |
 | Sarvam 105B | `sarvam-105b-conversations` | [`src/app/api/examine/route.ts`](src/app/api/examine/route.ts), [`src/app/api/verdict/route.ts`](src/app/api/verdict/route.ts) | Extracts the facts of the case as JSON, asks the cross-examination questions, writes the judgment in the judge's persona |
 | Sarvam Prism | `sarvam-prism` | [`src/lib/court/jury.ts`](src/lib/court/jury.ts) | The jury. One Decisions API call answers five typed questions with a probability for every option |
-| Bulbul | `bulbul:v4-flash` (`bulbul:v3` for Justice Mummy in Punjabi) | [`src/app/api/speak/route.ts`](src/app/api/speak/route.ts) | The judge's voice: a different persona voice per judge per language |
+| Bulbul | `bulbul:v4-flash`, with `bulbul:v3` where v4 Flash has no fitting voice | [`src/app/api/speak/route.ts`](src/app/api/speak/route.ts) | The judge's voice: a persona voice for every judge in every language |
 
 All Sarvam calls go through [`src/lib/sarvam.ts`](src/lib/sarvam.ts) using the official `sarvamai` SDK.
 
@@ -102,6 +102,10 @@ There is no account and no database. Your cases, your savings total and the opti
 ## A note on the numbers
 
 The court is for fun and second thoughts. It is not financial advice. "If invested instead" assumes 12% a year for 10 years, which is an assumption, not a promise.
+
+## Credits
+
+Developed by [Manas](https://github.com/manasdutta04).
 
 ## Licence
 
