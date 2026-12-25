@@ -47,7 +47,7 @@ export async function POST(req: Request) {
       model: MODELS.judge,
       ...judgmentPrompt({ judge, lang, facts, statement, exchanges, jury, verdict, money, hearingDate }),
       temperature: 0.8,
-      maxTokens: 1200,
+      maxTokens: 500,
     });
 
     const response: VerdictResponse = { jury, verdict, money, judgment };
