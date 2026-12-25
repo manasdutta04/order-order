@@ -6,7 +6,7 @@ import type { Ruling } from "./types";
 
 const LOOK: Record<Ruling, { title: string; bg: string; fg: string }> = {
   buy: { title: "Buy it.", bg: "#0b7a4b", fg: "#ffffff" },
-  wait: { title: "Not today.", bg: "#ffb800", fg: "#14150f" },
+  wait: { title: "Not today.", bg: "#ffb800", fg: "#3a0a22" },
   skip: { title: "Skip it.", bg: "#c92a1a", fg: "#ffffff" },
 };
 
