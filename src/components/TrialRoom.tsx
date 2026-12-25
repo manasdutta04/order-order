@@ -12,7 +12,7 @@ import { useVoice } from "@/lib/court/voice";
 import { Composer } from "./Composer";
 import { Ring } from "./Dial";
 import { JudgePortrait } from "./JudgePortrait";
-import { BACKDROP, HearButton, JudgeTabs } from "./Pickers";
+import { HearButton, JudgeTabs } from "./Pickers";
 
 const JURY_QUESTIONS = [
   "Will you regret it within 30 days?",
@@ -55,7 +55,7 @@ function Steps({ trial }: { trial: Trial }) {
     <ol aria-label="Progress" className={`wrap grid grid-cols-3 gap-2 pt-4 ${trial.statement ? "" : "max-w-[62rem]!"}`}>
       {STEPS.map((s, i) => (
         <li key={s} aria-current={i === at ? "step" : undefined} className={`text-sm font-semibold ${i <= at ? "" : "text-white/55"}`}>
-          <span className={`mb-2 block h-1 rounded-full transition-colors duration-500 ${i <= at ? "bg-marigold" : "bg-white/20"}`} />
+          <span className={`mb-2 block h-1 rounded-full transition-colors duration-500 ${i <= at ? "bg-accent" : "bg-white/20"}`} />
           {s}
         </li>
       ))}
@@ -175,7 +175,7 @@ function Stage({ trial }: { trial: Trial }) {
       return (
         <Layout>
           <div className="enter flex flex-col items-start gap-9 md:flex-row md:items-center md:gap-14">
-            <div className="relative grid size-52 shrink-0 place-items-center text-marigold md:size-72">
+            <div className="relative grid size-52 shrink-0 place-items-center text-accent md:size-72">
               <Ring mode="search" className="absolute inset-0" />
               <h1 className="display text-center text-6xl md:text-7xl">
                 The jury
@@ -200,8 +200,8 @@ function Stage({ trial }: { trial: Trial }) {
 function Bench({ judge, mode, className }: { judge: Trial["judge"]; mode: "still" | "live" | "search"; className: string }) {
   return (
     <div className={`relative aspect-square shrink-0 ${className}`}>
-      <Ring mode={mode} className="absolute inset-0 text-marigold" />
-      <div className={`absolute inset-[11%] overflow-hidden rounded-full ${BACKDROP[judge]}`}>
+      <Ring mode={mode} className="absolute inset-0 text-accent" />
+      <div className="absolute inset-[11%] overflow-hidden rounded-full bg-accent">
         <JudgePortrait judge={judge} talking={mode === "live"} className="mt-[4%] w-full scale-105" />
       </div>
     </div>
@@ -221,7 +221,7 @@ function Working({ judge, title }: { judge: Trial["judge"]; title: string }) {
 
 function SpeechError({ trial }: { trial: Trial }) {
   return trial.error ? (
-    <p role="alert" className="mb-3 font-semibold text-marigold">
+    <p role="alert" className="mb-3 font-semibold text-accent">
       {trial.error.message}
     </p>
   ) : null;
@@ -235,7 +235,7 @@ function CaseFile({ trial }: { trial: Trial }) {
     <aside aria-label="Case so far" className="my-10 hidden self-center rounded-[1.75rem] bg-white/8 p-7 lg:block">
       <h2 className="title text-3xl first-letter:uppercase">{facts?.item ?? "Your case"}</h2>
       {facts && (
-        <p className="enter mt-1 text-2xl font-semibold text-marigold tabular-nums">
+        <p className="enter mt-1 text-2xl font-semibold text-accent tabular-nums">
           {facts.price === null ? "Price not stated yet" : rupees(facts.price)}
         </p>
       )}
