@@ -43,6 +43,8 @@ Prism does not write text. It returns a probability for every option of every qu
 
 ### The rule book
 
+You can play with these rules on the landing page. The controls there run the same `decide()` function a real case does.
+
 | If the jury finds | The court rules |
 | --- | --- |
 | A real need (50% or more), fairly urgent, affordable | Buy it |
@@ -85,7 +87,7 @@ src/
     api/examine           Sarvam 105B: facts of the case and the next question
     api/verdict           Sarvam Prism, the rule book, then Sarvam 105B's judgment
     api/speak             Bulbul: words in, the judge's voice out
-  components/             Trial room, verdict report, jury panel, composer, navigation
+  components/             Trial room, verdict report, judge portraits, regret dial, composer, navigation
   hooks/                  Microphone recording
   lib/
     sarvam.ts             The Sarvam client, model IDs and error handling
@@ -104,3 +106,7 @@ The court is for fun and second thoughts. It is not financial advice. "If invest
 ## Licence
 
 [Apache 2.0](LICENSE)
+
+## Deploy
+
+Import the repository in [Vercel](https://vercel.com/new), add `SARVAM_API_KEY` as an environment variable, and deploy. No other setup is needed.
