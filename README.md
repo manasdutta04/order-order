@@ -10,23 +10,30 @@ Status: work in progress, being built during hackathon week (25 to 29 December 2
 
 ## How a trial works
 
-1. **Bayan (statement).** Tap the seal and say what you want to buy, what it costs and why. Hinglish, Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu. You can also type.
-2. **Jirah (cross-examination).** The judge asks up to two short, pointed questions, out loud, in your language. Pick who presides: Justice Mummy, CA Uncle or Savage Dost.
-3. **The jury.** The jury answers five questions about your case and returns a probability for each: will you regret it within 30 days, what kind of purchase it is (need, upgrade, want, impulse, show-off), how long it can wait, whether you can afford it, and whether you already own something that does the job.
-4. **Faisla (verdict).** A small rule book turns those probabilities into a ruling, stamped on your case file:
-   - **Ba-izzat bari**: acquitted, go buy it.
-   - **Agli tareekh**: adjourned. The purchase goes on the cause list and comes up for hearing again later. Bigger purchases wait longer.
-   - **Case dismissed**: skip it. The price is added to your savings.
-5. **The judgment.** The judge explains the ruling in two or three sentences and reads it to you, along with what the price really costs: days of your work, and what the money could become if invested instead.
+1. **Say it.** Tell the court what you want to buy, what it costs and why, by voice or by typing, in Hinglish, Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil or Telugu.
+2. **Get questioned.** The judge asks up to two pointed questions out loud. Choose Justice Mummy, CA Uncle or Savage Dost.
+3. **The jury.** Sarvam Prism answers five questions about the purchase with a probability for each: regret within 30 days, what kind of purchase it is, how long it can wait, whether you can afford it, and whether you already own one that works.
+4. **The verdict.** A fixed rule book turns those numbers into a ruling: **Buy it**, **Not today** (agli tareekh: wait 24 hours to 30 days, depending on the price) or **Skip it**. The judge explains it in your language and reads it to you.
+5. **What you did.** Mark whether you bought it. Only money you say you did not spend counts as saved.
 
+## Pages
+
+| Page | What it is for |
+| --- | --- |
+| `/` | Start a case straight away, see a real one, hear the judges |
+| `/trial` | The hearing: questions, answers and the case file filling in |
+| `/cases/[id]` | The verdict, the jury's numbers, the reasons, and an image to share |
+| `/cases` | Cases that need an answer, are waiting for a hearing, or are closed |
+| `/savings` | Money not spent, how often you follow the ruling, and what tempts you |
+| `/settings` | Judge, language, optional income, and deleting your data |
 ## Sarvam AI products used
 
 | Product | Model | Where | What it does here |
 | --- | --- | --- | --- |
 | Saaras | `saaras:v4` | [`src/app/api/hear/route.ts`](src/app/api/hear/route.ts) | Speech to text in `codemix` mode, so "naye Jordans, 12 hazaar ke" comes out the way it was said |
-| Sarvam 105B | `sarvam-105b-conversations`, `sarvam-105b` | [`src/app/api/examine/route.ts`](src/app/api/examine/route.ts), [`src/app/api/verdict/route.ts`](src/app/api/verdict/route.ts) | Extracts the facts of the case as JSON, asks the cross-examination questions, writes the judgment in the judge's persona |
+| Sarvam 105B | `sarvam-105b-conversations` | [`src/app/api/examine/route.ts`](src/app/api/examine/route.ts), [`src/app/api/verdict/route.ts`](src/app/api/verdict/route.ts) | Extracts the facts of the case as JSON, asks the cross-examination questions, writes the judgment in the judge's persona |
 | Sarvam Prism | `sarvam-prism` | [`src/lib/court/jury.ts`](src/lib/court/jury.ts) | The jury. One Decisions API call answers five typed questions with a probability for every option |
-| Bulbul | `bulbul:v4-flash` | [`src/app/api/speak/route.ts`](src/app/api/speak/route.ts) | The judge's voice: a different persona voice per judge per language |
+| Bulbul | `bulbul:v4-flash` (`bulbul:v3` for Justice Mummy in Punjabi) | [`src/app/api/speak/route.ts`](src/app/api/speak/route.ts) | The judge's voice: a different persona voice per judge per language |
 
 All Sarvam calls go through [`src/lib/sarvam.ts`](src/lib/sarvam.ts) using the official `sarvamai` SDK.
 
@@ -38,11 +45,11 @@ Prism does not write text. It returns a probability for every option of every qu
 
 | If the jury finds | The court rules |
 | --- | --- |
-| A real need (50% or more), fairly urgent, affordable | Ba-izzat bari |
-| Regret 30% or less, affordable 60% or more, not a duplicate | Ba-izzat bari |
-| Regret 85% or more | Case dismissed |
-| Regret 70% or more, and it strains your money or duplicates something you own | Case dismissed |
-| Anything else | Agli tareekh |
+| A real need (50% or more), fairly urgent, affordable | Buy it |
+| Regret 30% or less, affordable 60% or more, not a duplicate | Buy it |
+| Regret 85% or more | Skip it |
+| Regret 70% or more, and it strains your money or duplicates something you own | Skip it |
+| Anything else | Not today (agli tareekh) |
 
 Cooling-off period: 24 hours under ₹1,000, 48 hours under ₹10,000, 7 days under ₹50,000, 30 days above that.
 
@@ -72,17 +79,18 @@ Other commands: `npm run build` for a production build, `npm run lint` to lint.
 ```
 src/
   app/
-    page.tsx              The one page
+    page.tsx              Landing page
+    trial, cases, savings, settings
     api/hear              Saaras v4: recording in, words out
     api/examine           Sarvam 105B: facts of the case and the next question
     api/verdict           Sarvam Prism, the rule book, then Sarvam 105B's judgment
-    api/speak             Bulbul v4 Flash: words in, the judge's voice out
-  components/             Courtroom, bench, jury box, stamp, cause list
-  hooks/                  Microphone recording and voice playback
+    api/speak             Bulbul: words in, the judge's voice out
+  components/             Trial room, verdict report, jury panel, composer, navigation
+  hooks/                  Microphone recording
   lib/
     sarvam.ts             The Sarvam client, model IDs and error handling
     guard.ts              Rate limit and input validation
-    court/                Judges, languages, voices, prompts, jury, rule book, local records
+    court/                Judges, voices, prompts, jury, rule book, trial flow, local records
 ```
 
 ## Privacy
