@@ -1,6 +1,7 @@
 import { percent } from "@/lib/court/format";
 import { PURCHASE_KINDS } from "@/lib/court/types";
 import type { JuryFindings, PurchaseKind } from "@/lib/court/types";
+import { Dial } from "./Dial";
 
 export const KIND_LABEL: Record<PurchaseKind, string> = {
   need: "Need",
@@ -10,55 +11,56 @@ export const KIND_LABEL: Record<PurchaseKind, string> = {
   status: "Showing off",
 };
 
-/** The probabilities Sarvam Prism returned, unrounded beyond whole percents. */
+export function RegretDial({ regret, className }: { regret: number; className: string }) {
+  return (
+    <Dial value={regret} className={`[container-type:inline-size] ${className}`}>
+      <span className="display block text-[34cqw] tabular-nums">{percent(regret)}</span>
+      <span className="block text-[6.2cqw] leading-tight font-semibold">
+        chance of regret
+        <br />
+        within 30 days
+      </span>
+    </Dial>
+  );
+}
+
+/** Everything else Sarvam Prism returned, rounded to whole percents. */
 export function JuryPanel({ jury }: { jury: JuryFindings }) {
   const kinds = [...PURCHASE_KINDS].sort((a, b) => jury.kindProbabilities[b] - jury.kindProbabilities[a]);
+  const wait = jury.urgencyLabel.replace(/^It (can wait|is) /, "").replace(/^./, (c) => c.toUpperCase());
   return (
-    <div className="grid gap-10 md:grid-cols-[1.1fr_1fr] md:gap-16">
+    <div className="grid gap-10 md:grid-cols-2 md:gap-16">
       <div>
-        <p className="display text-[clamp(6rem,17vw,11rem)] tabular-nums">{percent(jury.regret)}</p>
-        <p className="mt-1 text-xl font-semibold">chance of regret within 30 days</p>
-        <Meter value={jury.regret} className="mt-5 h-3" />
+        <h3 className="title text-2xl">What kind of purchase is this?</h3>
+        <ul className="mt-5 space-y-3.5">
+          {kinds.map((k, i) => (
+            <li key={k} className={`grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-lg ${i ? "text-mute" : "font-bold"}`}>
+              <span className="pt-1">{KIND_LABEL[k]}</span>
+              <span aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-ink/10">
+                <span
+                  className={`block h-full rounded-full ${i ? "bg-ink/35" : "bg-ink"}`}
+                  style={{ width: `${Math.max(2, Math.round(jury.kindProbabilities[k] * 100))}%` }}
+                />
+              </span>
+              <span className="pt-1 text-right tabular-nums">{percent(jury.kindProbabilities[k])}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="space-y-8">
-        <div>
-          <h3 className="font-semibold">What kind of purchase is this?</h3>
-          <ul className="mt-3 space-y-2.5">
-            {kinds.map((k, i) => (
-              <li key={k} className={`grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 ${i ? "text-mute" : "font-bold"}`}>
-                <span className="pt-1">{KIND_LABEL[k]}</span>
-                <Meter value={jury.kindProbabilities[k]} className="h-2" faint={i > 0} />
-                <span className="pt-1 text-right tabular-nums">{percent(jury.kindProbabilities[k])}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <dl className="divide-y divide-line border-y border-line">
-          <Row term="You already own one that works" value={percent(jury.duplicate)} />
-          <Row term="You can comfortably afford it" value={percent(jury.affordable)} />
-          <Row term="How long it can wait" value={jury.urgencyLabel.replace(/^It (can wait|is) /, "").replace(/^./, (c) => c.toUpperCase())} />
-        </dl>
-      </div>
+      <dl className="divide-y divide-line self-center">
+        <Row term="You already own one that works" value={percent(jury.duplicate)} />
+        <Row term="You can comfortably afford it" value={percent(jury.affordable)} />
+        <Row term="It can wait" value={wait} />
+      </dl>
     </div>
   );
 }
 
-function Meter({ value, className, faint }: { value: number; className: string; faint?: boolean }) {
+export function Row({ term, value }: { term: string; value: string }) {
   return (
-    <span aria-hidden="true" className={`block overflow-hidden rounded-full bg-ink/10 ${className}`}>
-      <span
-        className={`block h-full rounded-full ${faint ? "bg-ink/40" : "bg-ink"}`}
-        style={{ width: `${Math.max(1, Math.round(value * 100))}%` }}
-      />
-    </span>
-  );
-}
-
-function Row({ term, value }: { term: string; value: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-6 pt-3 pb-2">
-      <dt>{term}</dt>
-      <dd className="text-right font-bold tabular-nums">{value}</dd>
+    <div className="flex items-center justify-between gap-6 py-4">
+      <dt className="text-lg leading-snug">{term}</dt>
+      <dd className="title text-right text-3xl tabular-nums">{value}</dd>
     </div>
   );
 }
