@@ -1,18 +1,71 @@
 @import "tailwindcss";
 
 /*
- * Marigold and ink. Poster-tall condensed Anek for anything the court shouts,
- * regular Anek for everything it says. The ring of ticks (see Dial.tsx) is the
- * one recurring mark. Green and red are used for verdicts and nothing else.
+ * Every judge brings a pair of colours: a bright accent and a deep ink. The whole
+ * app takes the pair of the judge you picked (data-judge on <html>), and any
+ * element can borrow another judge's pair by carrying their data-judge.
+ * Both are registered so that swapping judges fades instead of snapping.
+ * Green, marigold and red verdicts never change.
  */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffb800;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3a0a22;
+}
+
+[data-judge="mummy"] {
+  --accent: #ffb800;
+  --accent-target: #ffb800;
+  --ink: #3a0a22;
+}
+[data-judge="ca"] {
+  --accent: #8fd0ea;
+  --accent-target: #8fd0ea;
+  --ink: #0b2a3d;
+}
+[data-judge="dost"] {
+  --accent: #b7a6ff;
+  --accent-target: #b7a6ff;
+  --ink: #1d1250;
+}
+[data-judge="dadi"] {
+  --accent: #ffa9c2;
+  --accent-target: #ffa9c2;
+  --ink: #0d3529;
+}
+[data-judge="aunty"] {
+  --accent: #7fdcc0;
+  --accent-target: #7fdcc0;
+  --ink: #3b0f45;
+}
+[data-judge="vakil"] {
+  --accent: #ff8a4c;
+  --accent-target: #ff8a4c;
+  --ink: #35100a;
+}
+
+:root,
+[data-judge] {
+  --accent-deep: color-mix(in oklab, var(--accent), var(--ink) 12%);
+  --ink-2: color-mix(in oklab, var(--ink), white 16%);
+  --mute: color-mix(in oklab, var(--ink) 68%, white);
+  --line: color-mix(in oklab, var(--ink) 14%, white);
+  --mist: color-mix(in oklab, var(--accent) 13%, white);
+}
+
 @theme inline {
-  --color-marigold: #ffb800;
-  --color-marigold-deep: #f0a400;
-  --color-ink: #14150f;
-  --color-ink-2: #23251c;
-  --color-mute: #5c6056;
-  --color-line: #dfe1da;
-  --color-mist: #f2f3ef;
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-mist: var(--mist);
   --color-buy: #0b7a4b;
   --color-wait: #ffb800;
   --color-skip: #c92a1a;
@@ -25,6 +78,9 @@
 @layer base {
   :root {
     color-scheme: light;
+    transition:
+      --accent 0.5s ease,
+      --ink 0.5s ease;
     scroll-padding-top: 5rem;
     -webkit-tap-highlight-color: transparent;
   }
@@ -55,7 +111,7 @@
 
   .on-dark :focus-visible,
   .on-dark:focus-visible {
-    outline-color: var(--color-marigold);
+    outline-color: var(--color-accent);
   }
 }
 
@@ -111,15 +167,15 @@
     color: #fff;
   }
   .btn-ink:hover:not(:disabled) {
-    background: #34372a;
+    background: var(--color-ink-2);
   }
 
   .btn-gold {
-    background: var(--color-marigold);
+    background: var(--color-accent);
     color: var(--color-ink);
   }
   .btn-gold:hover:not(:disabled) {
-    background: var(--color-marigold-deep);
+    background: var(--color-accent-deep);
   }
 
   .btn-line {
@@ -221,12 +277,12 @@
   .slide::-webkit-slider-runnable-track {
     height: 0.75rem;
     border-radius: 99px;
-    background: linear-gradient(currentColor, currentColor) 0 / var(--at) 100% no-repeat rgb(20 21 15 / 0.14);
+    background: linear-gradient(currentColor, currentColor) 0 / var(--at) 100% no-repeat color-mix(in oklab, var(--ink) 15%, white);
   }
   .slide::-moz-range-track {
     height: 0.75rem;
     border-radius: 99px;
-    background: linear-gradient(currentColor, currentColor) 0 / var(--at) 100% no-repeat rgb(20 21 15 / 0.14);
+    background: linear-gradient(currentColor, currentColor) 0 / var(--at) 100% no-repeat color-mix(in oklab, var(--ink) 15%, white);
   }
   .slide::-webkit-slider-thumb {
     appearance: none;
@@ -314,6 +370,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
   .enter,
   .flood,
   .thinking,
