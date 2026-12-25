@@ -16,7 +16,7 @@ export const LANG_CODES = [
 ] as const;
 export type LangCode = (typeof LANG_CODES)[number];
 
-export const JUDGE_IDS = ["mummy", "ca", "dost"] as const;
+export const JUDGE_IDS = ["mummy", "ca", "dost", "dadi", "aunty", "vakil"] as const;
 export type JudgeId = (typeof JUDGE_IDS)[number];
 
 export const PURCHASE_KINDS = ["need", "upgrade", "want", "impulse", "status"] as const;
