@@ -94,27 +94,40 @@ export const LANGUAGES: Record<LangCode, Language> = {
   "te-IN": { code: "te-IN", label: "Telugu", native: "తెలుగు", stt: "te-IN", tts: "te-IN", writeIn: nativeScript("Telugu") },
 };
 
+export type TtsModel = "bulbul:v4-flash" | "bulbul:v3";
+
+export interface Voice {
+  speaker: string;
+  model: TtsModel;
+}
+
+/** A Bulbul v4 Flash persona voice: the latest model, used wherever it has the right voice. */
+const v4 = (speaker: string): Voice => ({ speaker, model: "bulbul:v4-flash" });
+/** A Bulbul v3 voice, for the one gap in the v4 Flash catalogue. */
+const v3 = (speaker: string): Voice => ({ speaker, model: "bulbul:v3" });
+
 /**
- * Bulbul v4 Flash persona voices, one per judge per language.
- * IDs come from the speaker list in Sarvam's text-to-speech API reference.
- * They were chosen by name and style and still need tuning by ear.
+ * One voice per judge per language. Speaker IDs come from Sarvam's text-to-speech
+ * API reference. Justice Mummy must sound like a woman and CA Uncle like a man, so
+ * each voice's pitch was measured rather than trusting the name. Every Punjabi voice
+ * in v4 Flash is a man's, so there Mummy speaks with Bulbul v3's Simran.
  */
-const VOICES: Record<LangCode, Record<JudgeId, string>> = {
-  hinglish: { mummy: "shalini_enhi_companion", ca: "shubh_enhi_banking", dost: "sunny_enhi_customer" },
-  "hi-IN": { mummy: "roopa_hi_conversational", ca: "ashok_hi_character", dost: "sunny_hi_reels" },
-  "en-IN": { mummy: "sanchita_en_companion", ca: "girish_en_documentary", dost: "sunny_en_social" },
-  "bn-IN": { mummy: "roopa_bn_conversational", ca: "bimal_bn_suspense", dost: "arnab_bn_conversation" },
-  "gu-IN": { mummy: "pooja_gu_conversational", ca: "bhavik_gu_conversation", dost: "bhavik_gu_conversation" },
-  "kn-IN": { mummy: "chaitra_kn_conversation", ca: "chetan_kn_conversation", dost: "chetan_kn_conversation" },
-  "ml-IN": { mummy: "anagha_ml_companion", ca: "sreejith_ml_customer", dost: "midhun_ml_companion" },
-  "mr-IN": { mummy: "ishita_mr_conversational", ca: "soham_mr_narration", dost: "nilesh_mr_conversation" },
-  "od-IN": { mummy: "rashmita_or_companion", ca: "debasish_or_narration", dost: "niranjan_or_companion" },
-  "pa-IN": { mummy: "harpreet_pa_narration", ca: "jaspal_pa_banking", dost: "anand_pa_conversation" },
-  "ta-IN": { mummy: "meenakshi_ta_narration", ca: "senthil_ta_documentary", dost: "aravind_ta_ads" },
-  "te-IN": { mummy: "kavitha_te_conversation", ca: "venkat_te_narration", dost: "charan_te_companion" },
+const VOICES: Record<LangCode, Record<JudgeId, Voice>> = {
+  hinglish: { mummy: v4("shalini_enhi_companion"), ca: v4("shubh_enhi_banking"), dost: v4("sunny_enhi_customer") },
+  "hi-IN": { mummy: v4("shalini_hi_companion"), ca: v4("anand_hi_documentary"), dost: v4("sunny_hi_reels") },
+  "en-IN": { mummy: v4("sanchita_en_companion"), ca: v4("girish_en_documentary"), dost: v4("sunny_en_social") },
+  "bn-IN": { mummy: v4("roopa_bn_conversational"), ca: v4("bimal_bn_suspense"), dost: v4("arnab_bn_conversation") },
+  "gu-IN": { mummy: v4("pooja_gu_conversational"), ca: v4("bhavik_gu_conversation"), dost: v4("bhavik_gu_conversation") },
+  "kn-IN": { mummy: v4("chaitra_kn_conversation"), ca: v4("prajwal_kn_narration"), dost: v4("chetan_kn_conversation") },
+  "ml-IN": { mummy: v4("anagha_ml_companion"), ca: v4("sreejith_ml_customer"), dost: v4("midhun_ml_companion") },
+  "mr-IN": { mummy: v4("ishita_mr_conversational"), ca: v4("soham_mr_narration"), dost: v4("nilesh_mr_conversation") },
+  "od-IN": { mummy: v4("rashmita_or_companion"), ca: v4("ashis_or_customer"), dost: v4("niranjan_or_companion") },
+  "pa-IN": { mummy: v3("simran"), ca: v4("jaspal_pa_banking"), dost: v4("anand_pa_conversation") },
+  "ta-IN": { mummy: v4("meenakshi_ta_narration"), ca: v4("senthil_ta_documentary"), dost: v4("aravind_ta_ads") },
+  "te-IN": { mummy: v4("kavitha_te_conversation"), ca: v4("venkat_te_narration"), dost: v4("charan_te_companion") },
 };
 
-export function voiceFor(lang: LangCode, judge: JudgeId): string {
+export function voiceFor(lang: LangCode, judge: JudgeId): Voice {
   return VOICES[lang][judge];
 }
 

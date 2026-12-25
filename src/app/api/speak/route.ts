@@ -1,8 +1,8 @@
-/** POST /api/speak: the judge's words in, the judge's voice out. Bulbul v4 Flash text to speech. */
+/** POST /api/speak: the judge's words in, the judge's voice out. Bulbul text to speech. */
 import type { SarvamAI } from "sarvamai";
 import { LANGUAGES, voiceFor } from "@/lib/court/bench";
 import { asJudge, asLang, asText, guard, readJson } from "@/lib/guard";
-import { CourtError, errorResponse, MODELS, sarvam } from "@/lib/sarvam";
+import { CourtError, errorResponse, sarvam } from "@/lib/sarvam";
 
 export const maxDuration = 30;
 
@@ -15,12 +15,13 @@ export async function POST(req: Request) {
     const judge = asJudge(body.judge);
     const text = asText(body.text, "something for the judge to say", 900);
 
+    const voice = voiceFor(lang, judge);
     const res = await sarvam().textToSpeech.convert({
       text,
       language_code: LANGUAGES[lang].tts,
-      model: MODELS.speak,
+      model: voice.model,
       // The SDK's speaker type lags behind the newest voices, so the ID is cast.
-      speaker: voiceFor(lang, judge) as SarvamAI.TextToSpeechSpeaker,
+      speaker: voice.speaker as SarvamAI.TextToSpeechSpeaker,
       output_audio_codec: "mp3",
       enable_preprocessing: true,
     });
