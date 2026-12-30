@@ -1,4 +1,5 @@
 /** Draws a verdict as a 1080 x 1080 image and shares or downloads it. */
+import { CourtError } from "./errors";
 import { JUDGES } from "./bench";
 import { percent, rupees } from "./format";
 import type { CourtRecord } from "./store";
@@ -37,7 +38,7 @@ export async function shareVerdict(record: CourtRecord): Promise<void> {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = SIZE;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("This browser cannot draw the image.");
+  if (!ctx) throw new CourtError("no_image", "This browser cannot draw the image.");
 
   const family = getComputedStyle(document.body).fontFamily;
   const font = (weight: number, px: number) => (ctx.font = `${weight} ${px}px ${family}`);
@@ -71,7 +72,7 @@ export async function shareVerdict(record: CourtRecord): Promise<void> {
   ctx.fillText(`Ruling by ${JUDGES[judge].title}`, PAD, SIZE - PAD);
 
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
-  if (!blob) throw new Error("This browser cannot save the image.");
+  if (!blob) throw new CourtError("no_image", "This browser cannot save the image.");
   const file = new File([blob], "my-verdict.png", { type: "image/png" });
 
   if (navigator.canShare?.({ files: [file] })) {
