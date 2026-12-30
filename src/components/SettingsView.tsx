@@ -18,8 +18,8 @@ export function SettingsView() {
       <section>
         <h2 className="display text-5xl">Sarvam key</h2>
         <p className="mt-3 mb-5 max-w-[60ch] text-lg">
-          Trials use your own Sarvam key and credits. It is saved in this browser and passes through this app’s server
-          only on its way to Sarvam.
+          Trials use your own Sarvam key and credits. It is saved in this browser and sent only to
+          Sarvam.
         </p>
         {key ? (
           <div className="flex flex-wrap items-center gap-3">
