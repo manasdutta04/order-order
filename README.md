@@ -6,7 +6,7 @@
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), **Resolution 03: Save More Money**.
 
-Status: work in progress, being built during hackathon week (25 to 29 December 2026).
+It runs on your own Sarvam key: paste it once in the app and every trial uses your credits. See [Your Sarvam key](#your-sarvam-key).
 
 ## How a trial works
 
@@ -25,7 +25,8 @@ Status: work in progress, being built during hackathon week (25 to 29 December 2
 | `/cases/[id]` | The verdict, the jury's numbers, the reasons, and an image to share |
 | `/cases` | Cases that need an answer, are waiting for a hearing, or are closed |
 | `/savings` | Money not spent, how often you follow the ruling, and what tempts you |
-| `/settings` | Judge, language, optional income, and deleting your data |
+| `/settings` | Your Sarvam key, judge, language, optional income, and deleting your data |
+
 ## Sarvam AI products used
 
 | Product | Model | Where | What it does here |
@@ -55,6 +56,16 @@ You can play with these rules on the landing page. The controls there run the sa
 
 Cooling-off period: 24 hours under ₹1,000, 48 hours under ₹10,000, 7 days under ₹50,000, 30 days above that.
 
+## Your Sarvam key
+
+The app has no key of its own. The first time you speak, send a case or play a judge's voice, it asks for yours.
+
+1. Create a key on [Indus](https://indus.sarvam.ai/key-management). It needs credits.
+2. Paste it in the app. Sarvam checks it with one tiny request before it is saved.
+3. Change or remove it at any time in Settings.
+
+The key is kept in your browser's local storage. It is sent with each request to this app's server, which uses it to call Sarvam and does not store or log it. If a key runs out of credits in the middle of a trial, you can enter another one and carry on from the same point.
+
 ## Run it locally
 
 You need Node.js 20.9 or newer and a Sarvam API key from [Indus](https://indus.sarvam.ai/key-management).
@@ -63,16 +74,10 @@ You need Node.js 20.9 or newer and a Sarvam API key from [Indus](https://indus.s
 git clone https://github.com/manasdutta04/order-order.git
 cd order-order
 npm install
-cp .env.example .env.local
-```
-
-Open `.env.local`, set `SARVAM_API_KEY` to your key, then:
-
-```bash
 npm run dev
 ```
 
-Open http://localhost:3000 and allow the microphone when asked.
+Open http://localhost:3000, paste your key when the app asks for it, and allow the microphone. There is nothing to configure.
 
 Other commands: `npm run build` for a production build, `npm run lint` to lint.
 
@@ -87,17 +92,18 @@ src/
     api/examine           Sarvam 105B: facts of the case and the next question
     api/verdict           Sarvam Prism, the rule book, then Sarvam 105B's judgment
     api/speak             Bulbul: words in, the judge's voice out
+    api/key               Checks a visitor's Sarvam key
   components/             Trial room, verdict report, judge portraits, regret dial, composer, navigation
   hooks/                  Microphone recording
   lib/
     sarvam.ts             The Sarvam client, model IDs and error handling
     guard.ts              Rate limit and input validation
-    court/                Judges, voices, prompts, jury, rule book, trial flow, local records
+    court/                Judges, voices, prompts, jury, rule book, trial flow, local records, your key
 ```
 
 ## Privacy
 
-There is no account and no database. Your cases, your savings total and the optional monthly income are stored only in your browser's local storage. What you say or type is sent to Sarvam AI to be transcribed, judged and spoken, and is not stored by this app's server.
+There is no account and no database. Your cases, your savings total and the optional monthly income are stored only in your browser's local storage. What you say or type is sent to Sarvam AI to be transcribed, judged and spoken, and is not stored by this app's server. Your Sarvam key is handled the same way.
 
 ## A note on the numbers
 
@@ -113,4 +119,4 @@ Developed by [Manas](https://github.com/manasdutta04).
 
 ## Deploy
 
-Import the repository in [Vercel](https://vercel.com/new), add `SARVAM_API_KEY` as an environment variable, and deploy. No other setup is needed.
+Import the repository in [Vercel](https://vercel.com/new), and deploy. There are no environment variables to set, because every visitor brings their own Sarvam key.
