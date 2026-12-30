@@ -1,9 +1,13 @@
 /**
  * Everything that talks to Sarvam AI goes through this file.
- * Server only: it reads SARVAM_API_KEY, which must never reach the browser.
+ * Server only. The app has no key of its own: every request carries the visitor's
+ * Sarvam key, which is used for that request and then forgotten. Never log it.
  */
 import { SarvamAIClient, SarvamAIError, SarvamAITimeoutError } from "sarvamai";
 import type { SarvamAI } from "sarvamai";
+import { KEY_HEADER, KEY_SHAPE } from "./court/types";
+
+const BAD_KEY = "Sarvam did not accept this API key. Check it and try again.";
 
 /**
  * The Sarvam models the court runs on.
@@ -35,19 +39,12 @@ export class CourtError extends Error {
   }
 }
 
-let client: SarvamAIClient | undefined;
-
-export function sarvam(): SarvamAIClient {
-  const apiSubscriptionKey = process.env.SARVAM_API_KEY;
-  if (!apiSubscriptionKey) {
-    throw new CourtError(
-      "no_key",
-      "The court is not in session: SARVAM_API_KEY is not set on the server.",
-      503,
-    );
-  }
-  client ??= new SarvamAIClient({ apiSubscriptionKey, timeoutInSeconds: 40, maxRetries: 1 });
-  return client;
+/** A Sarvam client that spends the credits of whoever sent this request. */
+export function sarvamFor(req: Request): SarvamAIClient {
+  const apiSubscriptionKey = req.headers.get(KEY_HEADER)?.trim() ?? "";
+  if (!apiSubscriptionKey) throw new CourtError("no_key", "Add your Sarvam API key to start a trial.", 401);
+  if (!KEY_SHAPE.test(apiSubscriptionKey)) throw new CourtError("bad_key", BAD_KEY, 401);
+  return new SarvamAIClient({ apiSubscriptionKey, timeoutInSeconds: 40, maxRetries: 1 });
 }
 
 function toCourtError(e: unknown): CourtError {
@@ -59,9 +56,9 @@ function toCourtError(e: unknown): CourtError {
     switch (e.statusCode) {
       case 401:
       case 403:
-        return new CourtError("bad_key", "The court's Sarvam API key was rejected.", 503);
+        return new CourtError("bad_key", BAD_KEY, 401);
       case 402:
-        return new CourtError("no_credits", "The court has run out of Sarvam credits.", 503);
+        return new CourtError("no_credits", "This Sarvam key has no credits left. Top it up, or use another key.", 402);
       case 429:
         return new CourtError("busy", "The court is busy right now. Try again in a moment.", 429);
       case 400:
@@ -86,6 +83,7 @@ export function errorResponse(e: unknown): Response {
 }
 
 interface ChatOptions {
+  client: SarvamAIClient;
   model: typeof MODELS.judge;
   system: string;
   user: string;
@@ -110,7 +108,7 @@ function replyText(res: SarvamAI.CreateChatCompletionV2Response, model: string):
 
 /** Plain-text reply from Sarvam 105B. */
 export async function chatText(opts: ChatOptions): Promise<string> {
-  const res = await sarvam().chat.completionsV2({
+  const res = await opts.client.chat.completionsV2({
     model: opts.model,
     messages: [
       { role: "system", content: opts.system },
@@ -137,7 +135,7 @@ export async function chatJson<T>(opts: JsonOptions): Promise<T> {
 }
 
 async function chatJsonOnce<T>(opts: JsonOptions): Promise<T> {
-  const res = await sarvam().chat.completionsV2({
+  const res = await opts.client.chat.completionsV2({
     model: opts.model,
     messages: [
       { role: "system", content: opts.system },

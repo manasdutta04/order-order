@@ -1,7 +1,7 @@
 /** POST /api/hear: the buyer's recording in, their words out. Saaras v4 speech to text. */
 import { LANGUAGES } from "@/lib/court/bench";
 import { asLang, guard } from "@/lib/guard";
-import { CourtError, errorResponse, MODELS, sarvam } from "@/lib/sarvam";
+import { CourtError, errorResponse, MODELS, sarvamFor } from "@/lib/sarvam";
 
 export const maxDuration = 30;
 
@@ -19,6 +19,7 @@ function extensionFor(mime: string): string {
 export async function POST(req: Request) {
   try {
     guard(req, "hear");
+    const client = sarvamFor(req);
 
     const form = await req.formData();
     const audio = form.get("audio");
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
     const mime = audio.type.split(";")[0].trim() || "audio/webm";
     const file = new File([await audio.arrayBuffer()], `statement.${extensionFor(mime)}`, { type: mime });
 
-    const res = await sarvam().speechToText.transcribe({
+    const res = await client.speechToText.transcribe({
       file,
       model: MODELS.hear,
       // codemix keeps English words in Latin script and Indian-language words

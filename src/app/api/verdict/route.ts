@@ -12,7 +12,7 @@ import { judgmentPrompt } from "@/lib/court/prompts";
 import type { VerdictResponse } from "@/lib/court/types";
 import { decide, moneyMath } from "@/lib/court/verdict";
 import { asExchanges, asFacts, asIncome, asJudge, asLang, asText, guard, readJson } from "@/lib/guard";
-import { chatText, errorResponse, MODELS } from "@/lib/sarvam";
+import { chatText, errorResponse, MODELS, sarvamFor } from "@/lib/sarvam";
 
 export const maxDuration = 60;
 
@@ -25,6 +25,7 @@ const hearingDateFormat = new Intl.DateTimeFormat("en-IN", {
 export async function POST(req: Request) {
   try {
     guard(req, "verdict");
+    const client = sarvamFor(req);
 
     const body = await readJson(req);
     const lang = asLang(body.lang);
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
     const facts = asFacts(body.facts);
     const monthlyIncome = asIncome(body.monthlyIncome);
 
-    const jury = await askJury({ facts, statement, exchanges, monthlyIncome });
+    const jury = await askJury({ client, facts, statement, exchanges, monthlyIncome });
     const verdict = decide(jury, facts.price);
     const money = moneyMath(facts.price, monthlyIncome);
 
@@ -44,6 +45,7 @@ export async function POST(req: Request) {
         : null;
 
     const judgment = await chatText({
+      client,
       model: MODELS.judge,
       ...judgmentPrompt({ judge, lang, facts, statement, exchanges, jury, verdict, money, hearingDate }),
       temperature: 0.8,

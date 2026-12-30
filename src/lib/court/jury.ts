@@ -7,8 +7,8 @@
  *
  * Server only.
  */
-import type { SarvamAI } from "sarvamai";
-import { CourtError, MODELS, sarvam } from "../sarvam";
+import type { SarvamAI, SarvamAIClient } from "sarvamai";
+import { CourtError, MODELS } from "../sarvam";
 import { PURCHASE_KINDS } from "./types";
 import type { CaseFacts, Exchange, JuryFindings, PurchaseKind } from "./types";
 
@@ -68,6 +68,7 @@ function probability(answer: SarvamAI.SystemOneAnswer | undefined): number {
 }
 
 export async function askJury(input: {
+  client: SarvamAIClient;
   facts: CaseFacts;
   statement: string;
   exchanges: Exchange[];
@@ -75,7 +76,7 @@ export async function askJury(input: {
 }): Promise<JuryFindings> {
   const { facts, statement, exchanges, monthlyIncome } = input;
 
-  const res = await sarvam().decisions.create({
+  const res = await input.client.decisions.create({
     model: MODELS.jury,
     state: {
       item: facts.item,

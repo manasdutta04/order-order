@@ -7,7 +7,7 @@ import { MAX_QUESTIONS } from "@/lib/court/bench";
 import { examinePrompt, examineSchema } from "@/lib/court/prompts";
 import type { ExamineResponse } from "@/lib/court/types";
 import { asCategory, asExchanges, asJudge, asLang, asPrice, asText, guard, readJson } from "@/lib/guard";
-import { chatJson, errorResponse, MODELS } from "@/lib/sarvam";
+import { chatJson, errorResponse, MODELS, sarvamFor } from "@/lib/sarvam";
 
 export const maxDuration = 30;
 
@@ -26,6 +26,7 @@ const text = (value: unknown, fallback: string, max: number) =>
 export async function POST(req: Request) {
   try {
     guard(req, "examine");
+    const client = sarvamFor(req);
 
     const body = await readJson(req);
     const lang = asLang(body.lang);
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
 
     const mayAsk = exchanges.length < MAX_QUESTIONS;
     const notes = await chatJson<ClerkNotes>({
+      client,
       model: MODELS.judge,
       ...examinePrompt(judge, lang, statement, exchanges),
       schemaName: "case_notes",
