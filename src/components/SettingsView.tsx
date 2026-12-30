@@ -1,17 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import { askForKey, maskKey, setKey, useKey } from "@/lib/court/key";
 import { clearRecords, setMonthlyIncome, useCourt } from "@/lib/court/store";
 import { JudgeCards } from "./Pickers";
 import { LanguageGrid } from "./Tongues";
 
 export function SettingsView() {
   const { monthlyIncome, records } = useCourt();
+  const key = useKey();
   const [confirming, setConfirming] = useState(false);
 
   return (
     <main className="wrap flex-1 space-y-16 py-9 md:space-y-20 md:py-16">
       <h1 className="display text-7xl md:text-9xl">Settings</h1>
+
+      <section>
+        <h2 className="display text-5xl">Sarvam key</h2>
+        <p className="mt-3 mb-5 max-w-[60ch] text-lg">
+          Trials use your own Sarvam key and credits. It is saved in this browser and passes through this app’s server
+          only on its way to Sarvam.
+        </p>
+        {key ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="flex h-12 items-center rounded-full bg-mist px-5 pt-0.5 font-semibold tabular-nums">{maskKey(key)}</span>
+            <button type="button" className="btn btn-ink" onClick={() => askForKey()}>
+              Change key
+            </button>
+            <button type="button" className="btn bg-mist hover:bg-line" onClick={() => setKey(null)}>
+              Remove key
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn btn-gold" onClick={() => askForKey()}>
+            Add your key
+          </button>
+        )}
+      </section>
 
       <section>
         <h2 className="display text-5xl">Judge</h2>
