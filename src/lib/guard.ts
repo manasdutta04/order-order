@@ -1,6 +1,6 @@
 /**
- * Request checks shared by the API routes: a small per-visitor rate limit
- * (the public demo spends real Sarvam credits) and input validation.
+ * Request checks shared by the API routes: a small per-visitor rate limit,
+ * so one person cannot tie up the server, and input validation.
  */
 import { CATEGORIES, JUDGE_IDS, LANG_CODES } from "./court/types";
 import type { CaseFacts, Category, Exchange, JudgeId, LangCode } from "./court/types";
@@ -8,7 +8,7 @@ import { MAX_QUESTIONS } from "./court/bench";
 import { CourtError } from "./sarvam";
 
 const WINDOW_MS = 10 * 60 * 1000;
-const LIMITS = { hear: 40, speak: 40, examine: 40, verdict: 20 } as const;
+const LIMITS = { hear: 40, speak: 40, examine: 40, verdict: 20, key: 20 } as const;
 type Bucket = keyof typeof LIMITS;
 
 /** In memory, so it is per server instance: a speed bump, not a wall. */
