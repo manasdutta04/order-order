@@ -1,11 +1,12 @@
 /**
  * Everything that talks to Sarvam AI goes through this file.
- * Server only. The app has no key of its own: every request carries the visitor's
- * Sarvam key, which is used for that request and then forgotten. Never log it.
+ * It runs in the visitor's browser and calls Sarvam directly with their own key.
+ * The app has no server and no key of its own. Never log the key.
  */
 import { SarvamAIClient, SarvamAIError, SarvamAITimeoutError } from "sarvamai";
 import type { SarvamAI } from "sarvamai";
-import { KEY_HEADER, KEY_SHAPE } from "./court/types";
+import { CourtError } from "./court/errors";
+import { KEY_SHAPE } from "./court/types";
 
 const BAD_KEY = "Sarvam did not accept this API key. Check it and try again.";
 
@@ -27,59 +28,42 @@ export const MODELS = {
   jury: "sarvam-prism",
 } as const;
 
-/** An error the court can show to the buyer as is. */
-export class CourtError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-    public readonly status = 500,
-  ) {
-    super(message);
-    this.name = "CourtError";
-  }
+/** A Sarvam client that spends the credits of whoever owns the key. */
+export function sarvamWith(key: string | null): SarvamAIClient {
+  if (!key) throw new CourtError("no_key", "Add your Sarvam API key to start a trial.");
+  if (!KEY_SHAPE.test(key)) throw new CourtError("bad_key", BAD_KEY);
+  return new SarvamAIClient({ apiSubscriptionKey: key, timeoutInSeconds: 40, maxRetries: 1 });
 }
 
-/** A Sarvam client that spends the credits of whoever sent this request. */
-export function sarvamFor(req: Request): SarvamAIClient {
-  const apiSubscriptionKey = req.headers.get(KEY_HEADER)?.trim() ?? "";
-  if (!apiSubscriptionKey) throw new CourtError("no_key", "Add your Sarvam API key to start a trial.", 401);
-  if (!KEY_SHAPE.test(apiSubscriptionKey)) throw new CourtError("bad_key", BAD_KEY, 401);
-  return new SarvamAIClient({ apiSubscriptionKey, timeoutInSeconds: 40, maxRetries: 1 });
-}
-
-function toCourtError(e: unknown): CourtError {
+/** Turns anything thrown into an error the buyer can read. Details go to the console, never the key. */
+export function toCourtError(e: unknown): CourtError {
   if (e instanceof CourtError) return e;
   if (e instanceof SarvamAITimeoutError) {
-    return new CourtError("timeout", "The court took too long to respond. Please try again.", 504);
+    return new CourtError("timeout", "The court took too long to respond. Please try again.");
   }
   if (e instanceof SarvamAIError) {
+    if (e.statusCode === undefined) {
+      return new CourtError("offline", "Could not reach Sarvam AI. Check your connection and try again.");
+    }
+    console.error("[court] Sarvam refused", e.statusCode, e.body);
     switch (e.statusCode) {
       case 401:
       case 403:
-        return new CourtError("bad_key", BAD_KEY, 401);
+        return new CourtError("bad_key", BAD_KEY);
       case 402:
-        return new CourtError("no_credits", "This Sarvam key has no credits left. Top it up, or use another key.", 402);
+        return new CourtError("no_credits", "This Sarvam key has no credits left. Top it up, or use another key.");
       case 429:
-        return new CourtError("busy", "The court is busy right now. Try again in a moment.", 429);
+        return new CourtError("busy", "The court is busy right now. Try again in a moment.");
       case 400:
       case 413:
       case 422:
-        return new CourtError("bad_request", "The court could not process that. Please try again.", 400);
+        return new CourtError("bad_request", "The court could not process that. Please try again.");
       default:
-        return new CourtError("upstream", "Sarvam AI had a problem. Please try again.", 502);
+        return new CourtError("upstream", "Sarvam AI had a problem. Please try again.");
     }
   }
-  return new CourtError("internal", "Something went wrong in court. Please try again.", 500);
-}
-
-/** Turns any thrown value into a JSON error response. Details stay in the server log. */
-export function errorResponse(e: unknown): Response {
-  const err = toCourtError(e);
-  if (err.status >= 500 || !(e instanceof CourtError)) {
-    const detail = e instanceof SarvamAIError ? { status: e.statusCode, body: e.body } : e;
-    console.error(`[court] ${err.code}`, detail);
-  }
-  return Response.json({ error: { code: err.code, message: err.message } }, { status: err.status });
+  console.error("[court]", e);
+  return new CourtError("internal", "Something went wrong in court. Please try again.");
 }
 
 interface ChatOptions {
@@ -91,7 +75,7 @@ interface ChatOptions {
   maxTokens?: number;
 }
 
-/** The reply text, or null when the model returned none. The reason goes to the server log. */
+/** The reply text, or null when the model returned none. The reason goes to the console. */
 function replyText(res: SarvamAI.CreateChatCompletionV2Response, model: string): string | null {
   const choice = res.choices[0];
   const text = choice?.message?.content?.trim();
@@ -118,7 +102,7 @@ export async function chatText(opts: ChatOptions): Promise<string> {
     max_tokens: opts.maxTokens ?? 500,
   });
   const text = replyText(res, opts.model);
-  if (!text) throw new CourtError("empty_reply", "The judge was lost for words. Please try again.", 502);
+  if (!text) throw new CourtError("empty_reply", "The judge was lost for words. Please try again.");
   return text;
 }
 
@@ -149,7 +133,7 @@ async function chatJsonOnce<T>(opts: JsonOptions): Promise<T> {
     },
   });
   const raw = replyText(res, opts.model);
-  if (!raw) throw new CourtError("empty_reply", "The court clerk returned a blank page. Please try again.", 502);
+  if (!raw) throw new CourtError("empty_reply", "The court clerk returned a blank page. Please try again.");
   try {
     return JSON.parse(raw) as T;
   } catch {
@@ -159,6 +143,6 @@ async function chatJsonOnce<T>(opts: JsonOptions): Promise<T> {
       start: raw.slice(0, 200),
       end: raw.slice(-160),
     });
-    throw new CourtError("bad_reply", "The court clerk's notes were unreadable. Please try again.", 502);
+    throw new CourtError("bad_reply", "The court clerk's notes were unreadable. Please try again.");
   }
 }

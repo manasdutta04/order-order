@@ -1,4 +1,4 @@
-/** Shared types for the court. Safe to import from both server and client code. */
+/** Shared types for the court. */
 
 export const LANG_CODES = [
   "hinglish",
@@ -100,14 +100,14 @@ export interface MoneyMath {
   chaiCups: number | null;
 }
 
-/** What POST /api/examine returns. */
+/** What the cross-examination returns. */
 export interface ExamineResponse {
   facts: CaseFacts;
   /** The court's next question, or null when it has heard enough. */
   question: string | null;
 }
 
-/** What POST /api/verdict returns. */
+/** What the verdict step returns. */
 export interface VerdictResponse {
   jury: JuryFindings;
   verdict: Verdict;
@@ -116,8 +116,6 @@ export interface VerdictResponse {
   judgment: string;
 }
 
-/** Request header that carries the visitor's own Sarvam key. */
-export const KEY_HEADER = "x-sarvam-key";
 /** Printable, no spaces. Whether the key really works is for Sarvam to say. */
 export const KEY_SHAPE = /^[\x21-\x7e]{8,200}$/;
 

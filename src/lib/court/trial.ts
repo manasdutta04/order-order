@@ -4,7 +4,8 @@
  */
 import { useSyncExternalStore } from "react";
 import { MAX_QUESTIONS } from "./bench";
-import { deliver, errorMessage, examine, hear, isKeyProblem } from "./client";
+import { deliver, examine, hear } from "./client";
+import { errorMessage, isKeyProblem } from "./errors";
 import { fileRecord, getCourt } from "./store";
 import type { CaseFacts, Exchange, JudgeId, LangCode } from "./types";
 import { hush, say } from "./voice";

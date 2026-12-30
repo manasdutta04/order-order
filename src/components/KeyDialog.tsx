@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { checkKey, errorMessage } from "@/lib/court/client";
+import { checkKey } from "@/lib/court/client";
+import { errorMessage } from "@/lib/court/errors";
 import { closeAsk, getKey, setKey, useAsk } from "@/lib/court/key";
 import { useCourt } from "@/lib/court/store";
 import { KEY_SHAPE } from "@/lib/court/types";
@@ -136,7 +137,7 @@ function KeyForm({ onDone }: { onDone: () => void }) {
         </p>
       )}
       <p id={`${id}-note`} className="mt-3 text-mute">
-        Saved in this browser only. It passes through this app’s server on the way to Sarvam and is never stored there.
+        Saved in this browser and sent only to Sarvam. This app has no server, so nobody else sees it.
       </p>
       <button type="submit" className="btn btn-ink mt-6 w-full" disabled={checking || !text.trim()}>
         {checking ? "Checking with Sarvam" : "Save and continue"}

@@ -4,7 +4,8 @@
  * while the page moves from the trial to the verdict.
  */
 import { useSyncExternalStore } from "react";
-import { errorMessage, isKeyProblem, speak } from "./client";
+import { speak } from "./client";
+import { errorMessage, isKeyProblem } from "./errors";
 import type { JudgeId, LangCode } from "./types";
 
 interface VoiceState {

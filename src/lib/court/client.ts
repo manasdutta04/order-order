@@ -1,105 +1,28 @@
-/** Browser-side calls to the court's API routes. */
-import { getKey } from "./key";
-import { KEY_HEADER } from "./types";
-import type {
-  ApiError,
-  CaseFacts,
-  Exchange,
-  ExamineResponse,
-  JudgeId,
-  LangCode,
-  VerdictResponse,
-} from "./types";
+/**
+ * The way in to the court for the pages. The Sarvam SDK is fetched on first use,
+ * so it does not slow down the first page load.
+ */
+import { CourtError } from "./errors";
 
-/** A refusal from the court's API. `code` says what kind. */
-export class ApiFailure extends Error {
-  constructor(
-    message: string,
-    public readonly code: string,
-  ) {
-    super(message);
-    this.name = "ApiFailure";
-  }
-}
+type Clerk = typeof import("./clerk");
 
-/** True when a different or topped-up Sarvam key would fix it. */
-export const isKeyProblem = (e: unknown): boolean =>
-  e instanceof ApiFailure && ["no_key", "bad_key", "no_credits"].includes(e.code);
-
-const keyHeader = (key = getKey()): Record<string, string> => (key ? { [KEY_HEADER]: key } : {});
-
-async function fail(res: Response): Promise<never> {
-  let code = "unknown";
-  let message = "The court is having trouble. Please try again.";
+async function ask<T>(job: (clerk: Clerk) => Promise<T>): Promise<T> {
+  let clerk: Clerk;
   try {
-    const body = (await res.json()) as Partial<ApiError>;
-    if (body.error?.message) message = body.error.message;
-    if (body.error?.code) code = body.error.code;
+    clerk = await import("./clerk");
   } catch {
-    // Not JSON: keep the generic message.
+    throw new CourtError("offline", "The court could not load. Check your connection and try again.");
   }
-  throw new ApiFailure(message, code);
-}
-
-async function post<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...keyHeader() },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) return fail(res);
-  return (await res.json()) as T;
+  try {
+    return await job(clerk);
+  } catch (e) {
+    throw clerk.toCourtError(e);
+  }
 }
 
 /** Throws unless Sarvam accepts the key and it has credits. */
-export async function checkKey(key: string): Promise<void> {
-  const res = await fetch("/api/key", { method: "POST", headers: keyHeader(key) });
-  if (!res.ok) await fail(res);
-}
-
-/** Saaras v4: a recording in, the buyer's words out. */
-export async function hear(recording: Blob, lang: LangCode): Promise<string> {
-  const form = new FormData();
-  form.append("audio", recording, "statement");
-  form.append("lang", lang);
-  const res = await fetch("/api/hear", { method: "POST", headers: keyHeader(), body: form });
-  if (!res.ok) return fail(res);
-  const { transcript } = (await res.json()) as { transcript: string };
-  return transcript;
-}
-
-/** Sarvam 105B: the facts of the case, and the court's next question if it has one. */
-export function examine(input: {
-  lang: LangCode;
-  judge: JudgeId;
-  statement: string;
-  exchanges: Exchange[];
-}): Promise<ExamineResponse> {
-  return post<ExamineResponse>("/api/examine", input);
-}
-
-/** Sarvam Prism and Sarvam 105B: the jury's findings, the ruling and the judgment. */
-export function deliver(input: {
-  lang: LangCode;
-  judge: JudgeId;
-  statement: string;
-  exchanges: Exchange[];
-  facts: CaseFacts;
-  monthlyIncome: number | null;
-}): Promise<VerdictResponse> {
-  return post<VerdictResponse>("/api/verdict", input);
-}
-
-/** Bulbul v4 Flash: the judge's words in, an MP3 of the judge saying them out. */
-export async function speak(text: string, lang: LangCode, judge: JudgeId): Promise<Blob> {
-  const res = await fetch("/api/speak", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...keyHeader() },
-    body: JSON.stringify({ text, lang, judge }),
-  });
-  if (!res.ok) return fail(res);
-  return res.blob();
-}
-
-export const errorMessage = (e: unknown): string =>
-  e instanceof Error && e.message ? e.message : "The court is having trouble. Please try again.";
+export const checkKey: Clerk["checkKey"] = (key) => ask((c) => c.checkKey(key));
+export const hear: Clerk["hear"] = (recording, lang) => ask((c) => c.hear(recording, lang));
+export const examine: Clerk["examine"] = (hearing) => ask((c) => c.examine(hearing));
+export const deliver: Clerk["deliver"] = (hearing) => ask((c) => c.deliver(hearing));
+export const speak: Clerk["speak"] = (line, lang, judge) => ask((c) => c.speak(line, lang, judge));

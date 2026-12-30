@@ -1,6 +1,6 @@
 /**
  * The visitor's own Sarvam key. It lives in this browser's localStorage, apart from
- * the cases, and leaves only as a header on this app's own API calls.
+ * the cases, and is sent only to Sarvam.
  */
 import { useSyncExternalStore } from "react";
 

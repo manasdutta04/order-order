@@ -4,11 +4,10 @@
  * One request asks five typed questions about the case file. Prism does not
  * write text: it returns a probability for every option, and those numbers
  * are what the buyer sees and what the rule book in verdict.ts rules on.
- *
- * Server only.
  */
 import type { SarvamAI, SarvamAIClient } from "sarvamai";
-import { CourtError, MODELS } from "../sarvam";
+import { MODELS } from "../sarvam";
+import { CourtError } from "./errors";
 import { PURCHASE_KINDS } from "./types";
 import type { CaseFacts, Exchange, JuryFindings, PurchaseKind } from "./types";
 
@@ -60,7 +59,7 @@ const QUESTIONS = {
   },
 } satisfies Record<string, SarvamAI.SystemOneQuestion>;
 
-const hung = () => new CourtError("hung_jury", "The jury could not reach a finding. Please try again.", 502);
+const hung = () => new CourtError("hung_jury", "The jury could not reach a finding. Please try again.");
 
 function probability(answer: SarvamAI.SystemOneAnswer | undefined): number {
   if (answer?.type !== "noul" || !Number.isFinite(answer.noul)) throw hung();
