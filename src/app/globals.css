@@ -255,6 +255,13 @@
     animation: lips 0.24s ease-in-out infinite alternate;
   }
 
+  .key-dialog[open] {
+    animation: enter 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .key-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
   .no-bar {
     scrollbar-width: none;
   }
@@ -374,6 +381,7 @@
     transition: none;
   }
   .enter,
+  .key-dialog[open],
   .flood,
   .thinking,
   .tick-on,

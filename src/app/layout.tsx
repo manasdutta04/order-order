@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { KeyDialog } from "@/components/KeyDialog";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader, TabBar } from "@/components/SiteNav";
 import { fontVariables } from "./fonts";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
         </Suspense>
         {children}
+        <KeyDialog />
         <Suspense>
           <SiteFooter />
           <TabBar />
