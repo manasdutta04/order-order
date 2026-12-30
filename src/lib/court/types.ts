@@ -116,6 +116,11 @@ export interface VerdictResponse {
   judgment: string;
 }
 
+/** Request header that carries the visitor's own Sarvam key. */
+export const KEY_HEADER = "x-sarvam-key";
+/** Printable, no spaces. Whether the key really works is for Sarvam to say. */
+export const KEY_SHAPE = /^[\x21-\x7e]{8,200}$/;
+
 export interface ApiError {
   error: { code: string; message: string };
 }
