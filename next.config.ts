@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // The whole app is static files, so any plain web host can serve it.
+  output: "export",
+  // GitHub Pages serves it from /order-order. Empty everywhere else.
+  basePath: process.env.PAGES_BASE_PATH || undefined,
   reactCompiler: true,
   turbopack: {
     rules: {
