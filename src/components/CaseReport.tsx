@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Fragment, useState } from "react";
 import type { ReactNode } from "react";
 import { JUDGES } from "@/lib/court/bench";
-import { errorMessage } from "@/lib/court/client";
+import { errorMessage } from "@/lib/court/errors";
 import { hearingTime, rupees } from "@/lib/court/format";
 import { shareVerdict } from "@/lib/court/share";
 import { closeRecord, useCourt, useNow } from "@/lib/court/store";
@@ -20,12 +20,12 @@ import { RULING } from "./ruling";
 import { NewCaseLink } from "./SiteNav";
 
 export function CaseReport() {
-  const { id } = useParams<{ id: string }>();
+  const id = useSearchParams().get("id");
   const { records } = useCourt();
   const now = useNow();
   const record = records.find((r) => r.id === id);
 
-  // The server cannot see this browser's cases, so say nothing until we can.
+  // The built page cannot know this browser's cases, so say nothing until we can.
   if (now === null) return <main className="flex-1" />;
   if (!record) {
     return (

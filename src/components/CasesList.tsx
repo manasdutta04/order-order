@@ -62,7 +62,7 @@ function Group({ title, rows, now }: { title: string; rows: CourtRecord[]; now: 
         {rows.map((r) => (
           <li key={r.id}>
             <Link
-              href={`/cases/${r.id}`}
+              href={`/cases/verdict?id=${r.id}`}
               className="-mx-3 flex items-center gap-4 rounded-2xl px-3 py-4 transition-colors hover:bg-mist active:bg-mist md:gap-6"
             >
               <MiniDial value={r.jury.regret} colour={RULING[r.verdict.ruling].hex} label={percent(r.jury.regret)} />

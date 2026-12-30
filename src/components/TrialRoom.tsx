@@ -30,7 +30,7 @@ export function TrialRoom() {
   const router = useRouter();
 
   useEffect(() => {
-    if (trial.recordId) router.replace(`/cases/${trial.recordId}`);
+    if (trial.recordId) router.replace(`/cases/verdict?id=${trial.recordId}`);
   }, [trial.recordId, router]);
 
   return (
