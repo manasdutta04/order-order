@@ -4,17 +4,18 @@
  * while the page moves from the trial to the verdict.
  */
 import { useSyncExternalStore } from "react";
-import { speak } from "./client";
+import { errorMessage, isKeyProblem, speak } from "./client";
 import type { JudgeId, LangCode } from "./types";
 
 interface VoiceState {
   status: "idle" | "loading" | "speaking";
   /** The line being loaded, spoken, or last spoken. */
   line: string | null;
-  failed: boolean;
+  /** Why the last line could not be said, or null. */
+  failed: string | null;
 }
 
-const IDLE: VoiceState = { status: "idle", line: null, failed: false };
+const IDLE: VoiceState = { status: "idle", line: null, failed: null };
 /** A valid WAV file with no samples. */
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 
@@ -63,7 +64,7 @@ export async function say(line: string, lang: LangCode, judge: JudgeId): Promise
   const el = element();
   try {
     if (clip?.key !== key) {
-      set({ status: "loading", line, failed: false });
+      set({ status: "loading", line, failed: null });
       const blob = await speak(line, lang, judge);
       if (mine !== turn) return;
       if (clip) URL.revokeObjectURL(clip.url);
@@ -72,10 +73,10 @@ export async function say(line: string, lang: LangCode, judge: JudgeId): Promise
     }
     el.currentTime = 0;
     await el.play();
-    if (mine === turn) set({ status: "speaking", line, failed: false });
-  } catch {
+    if (mine === turn) set({ status: "speaking", line, failed: null });
+  } catch (e) {
     // The words are always on screen too, so a silent judge is not a dead end.
-    if (mine === turn) set({ status: "idle", line, failed: true });
+    if (mine === turn) set({ status: "idle", line, failed: isKeyProblem(e) ? errorMessage(e) : "The voice did not play. Try again." });
   }
 }
 

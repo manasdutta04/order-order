@@ -105,7 +105,7 @@ export function HearButton({
       </button>
       {mine && voice.failed && (
         <span role="alert" className="font-semibold">
-          The voice did not play. Try again.
+          {voice.failed}
         </span>
       )}
     </span>
