@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { MAX_RECORDING_SECONDS, useRecorder } from "@/hooks/useRecorder";
+import { withKey } from "@/lib/court/key";
 import { hush, unlockVoice } from "@/lib/court/voice";
 import { ArrowIcon, CheckIcon, MicIcon } from "./Icons";
 import { LanguageSelect } from "./Pickers";
@@ -50,8 +51,10 @@ export function Composer({
           e.preventDefault();
           if (!typed) return;
           unlockVoice();
-          onText(text);
-          setText("");
+          withKey(() => {
+            onText(text);
+            setText("");
+          });
         }}
       >
         <label htmlFor={id} className="sr-only">
@@ -103,7 +106,7 @@ export function Composer({
                   className={`btn btn-gold ${typed ? "w-12 !px-0 !pt-0" : "!px-6"}`}
                   aria-label="Speak"
                   disabled={recorder.status === "starting"}
-                  onClick={record}
+                  onClick={() => withKey(record)}
                 >
                   <MicIcon />
                   {!typed && "Speak"}
