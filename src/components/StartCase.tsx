@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { askForKey, useKey, withKey } from "@/lib/court/key";
+import { useNow } from "@/lib/court/store";
 import { resetTrial, submitClip, submitText } from "@/lib/court/trial";
 import { unlockVoice } from "@/lib/court/voice";
 import { Composer } from "./Composer";
@@ -14,6 +16,8 @@ const EXAMPLES = [
 /** The front door: say it here and the trial begins. */
 export function StartCase() {
   const router = useRouter();
+  const missingKey = useKey() === null;
+  const ready = useNow() !== null;
 
   function begin(go: () => void) {
     resetTrial();
@@ -38,7 +42,7 @@ export function StartCase() {
             <button
               type="button"
               title={e.text}
-              onClick={() => begin(() => submitText(e.text))}
+              onClick={() => withKey(() => begin(() => submitText(e.text)))}
               className="btn !min-h-11 bg-ink/10 !px-4 !font-semibold hover:bg-ink/20"
             >
               {e.label}
@@ -46,6 +50,14 @@ export function StartCase() {
           </li>
         ))}
       </ul>
+      {ready && missingKey && (
+        <p className="mt-4">
+          Runs on your own Sarvam key.{" "}
+          <button type="button" onClick={() => askForKey()} className="font-semibold underline underline-offset-4">
+            Add your key
+          </button>
+        </p>
+      )}
     </div>
   );
 }
