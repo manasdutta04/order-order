@@ -1,6 +1,7 @@
 "use client";
 
 import { JUDGES, LANGUAGES, SAMPLE } from "@/lib/court/bench";
+import { withKey } from "@/lib/court/key";
 import { setJudge, setLang, useCourt } from "@/lib/court/store";
 import { JUDGE_IDS, LANG_CODES } from "@/lib/court/types";
 import type { JudgeId, LangCode } from "@/lib/court/types";
@@ -97,7 +98,7 @@ export function HearButton({
         onClick={() => {
           if (speaking) return hush();
           unlockVoice();
-          void say(line, lang, judge);
+          withKey(() => void say(line, lang, judge));
         }}
       >
         <VoiceBars on={speaking} />
