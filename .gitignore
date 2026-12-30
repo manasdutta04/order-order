@@ -30,9 +30,8 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files: real keys stay out of git, the empty example goes in
+# env files: real keys stay out of git
 .env*
-!.env.example
 
 # vercel
 .vercel
