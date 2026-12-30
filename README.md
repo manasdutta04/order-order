@@ -6,6 +6,8 @@
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), **Resolution 03: Save More Money**.
 
+**Try it: https://manasdutta04.github.io/order-order/**
+
 It runs on your own Sarvam key: paste it once in the app and every trial uses your credits. See [Your Sarvam key](#your-sarvam-key).
 
 ## How a trial works
@@ -22,7 +24,7 @@ It runs on your own Sarvam key: paste it once in the app and every trial uses yo
 | --- | --- |
 | `/` | Start a case straight away, see a real one, hear the judges |
 | `/trial` | The hearing: questions, answers and the case file filling in |
-| `/cases/[id]` | The verdict, the jury's numbers, the reasons, and an image to share |
+| `/cases/verdict?id=…` | The verdict, the jury's numbers, the reasons, and an image to share |
 | `/cases` | Cases that need an answer, are waiting for a hearing, or are closed |
 | `/savings` | Money not spent, how often you follow the ruling, and what tempts you |
 | `/settings` | Your Sarvam key, judge, language, optional income, and deleting your data |
@@ -31,10 +33,10 @@ It runs on your own Sarvam key: paste it once in the app and every trial uses yo
 
 | Product | Model | Where | What it does here |
 | --- | --- | --- | --- |
-| Saaras | `saaras:v4` | [`src/app/api/hear/route.ts`](src/app/api/hear/route.ts) | Speech to text in `codemix` mode, so "naye Jordans, 12 hazaar ke" comes out the way it was said |
-| Sarvam 105B | `sarvam-105b-conversations` | [`src/app/api/examine/route.ts`](src/app/api/examine/route.ts), [`src/app/api/verdict/route.ts`](src/app/api/verdict/route.ts) | Extracts the facts of the case as JSON, asks the cross-examination questions, writes the judgment in the judge's persona |
+| Saaras | `saaras:v4` | [`src/lib/court/clerk.ts`](src/lib/court/clerk.ts), `hear` | Speech to text in `codemix` mode, so "naye Jordans, 12 hazaar ke" comes out the way it was said |
+| Sarvam 105B | `sarvam-105b-conversations` | [`src/lib/court/clerk.ts`](src/lib/court/clerk.ts), `examine` and `deliver` | Extracts the facts of the case as JSON, asks the cross-examination questions, writes the judgment in the judge's persona |
 | Sarvam Prism | `sarvam-prism` | [`src/lib/court/jury.ts`](src/lib/court/jury.ts) | The jury. One Decisions API call answers five typed questions with a probability for every option |
-| Bulbul | `bulbul:v4-flash`, with `bulbul:v3` where v4 Flash has no fitting voice | [`src/app/api/speak/route.ts`](src/app/api/speak/route.ts) | The judge's voice: a persona voice for every judge in every language |
+| Bulbul | `bulbul:v4-flash`, with `bulbul:v3` where v4 Flash has no fitting voice | [`src/lib/court/clerk.ts`](src/lib/court/clerk.ts), `speak` | The judge's voice: a persona voice for every judge in every language |
 
 All Sarvam calls go through [`src/lib/sarvam.ts`](src/lib/sarvam.ts) using the official `sarvamai` SDK.
 
@@ -64,7 +66,7 @@ The app has no key of its own. The first time you speak, send a case or play a j
 2. Paste it in the app. Sarvam checks it with one tiny request before it is saved.
 3. Change or remove it at any time in Settings.
 
-The key is kept in your browser's local storage. It is sent with each request to this app's server, which uses it to call Sarvam and does not store or log it. If a key runs out of credits in the middle of a trial, you can enter another one and carry on from the same point.
+The key is kept in your browser's local storage and sent only to Sarvam. The app has no server: your browser calls the Sarvam API directly. If a key runs out of credits in the middle of a trial, you can enter another one and carry on from the same point.
 
 ## Run it locally
 
@@ -88,22 +90,16 @@ src/
   app/
     page.tsx              Landing page
     trial, cases, savings, settings
-    api/hear              Saaras v4: recording in, words out
-    api/examine           Sarvam 105B: facts of the case and the next question
-    api/verdict           Sarvam Prism, the rule book, then Sarvam 105B's judgment
-    api/speak             Bulbul: words in, the judge's voice out
-    api/key               Checks a visitor's Sarvam key
   components/             Trial room, verdict report, judge portraits, regret dial, composer, navigation
   hooks/                  Microphone recording
   lib/
     sarvam.ts             The Sarvam client, model IDs and error handling
-    guard.ts              Rate limit and input validation
-    court/                Judges, voices, prompts, jury, rule book, trial flow, local records, your key
+    court/                The Sarvam calls (clerk.ts), judges, voices, prompts, jury, rule book, trial flow, local records, your key
 ```
 
 ## Privacy
 
-There is no account and no database. Your cases, your savings total and the optional monthly income are stored only in your browser's local storage. What you say or type is sent to Sarvam AI to be transcribed, judged and spoken, and is not stored by this app's server. Your Sarvam key is handled the same way.
+There is no account, no database and no server. Your cases, your savings total and the optional monthly income are stored only in your browser's local storage. What you say or type is sent to Sarvam AI to be transcribed, judged and spoken, straight from your browser. Your Sarvam key goes nowhere else.
 
 ## A note on the numbers
 
@@ -119,4 +115,6 @@ Developed by [Manas](https://github.com/manasdutta04).
 
 ## Deploy
 
-Import the repository in [Vercel](https://vercel.com/new), and deploy. There are no environment variables to set, because every visitor brings their own Sarvam key.
+`npm run build` writes the whole site to `out/` as static files, so any web host can serve it. There are no environment variables or secrets to set.
+
+Every push to `main` is published to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). In a fork, first set Settings → Pages → Source to "GitHub Actions".
