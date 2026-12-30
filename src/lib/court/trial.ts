@@ -4,7 +4,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { MAX_QUESTIONS } from "./bench";
-import { deliver, errorMessage, examine, hear } from "./client";
+import { deliver, errorMessage, examine, hear, isKeyProblem } from "./client";
 import { fileRecord, getCourt } from "./store";
 import type { CaseFacts, Exchange, JudgeId, LangCode } from "./types";
 import { hush, say } from "./voice";
@@ -29,7 +29,8 @@ export interface Trial {
   facts: CaseFacts | null;
   question: string | null;
   recordId: string | null;
-  error: { message: string; retry: (() => void) | null } | null;
+  /** `needsKey` means only another Sarvam key, or more credits, will help. */
+  error: { message: string; retry: (() => void) | null; needsKey: boolean } | null;
 }
 
 const EMPTY: Trial = {
@@ -83,7 +84,7 @@ export async function submitClip(clip: Blob): Promise<void> {
     const text = await hear(clip, trial.question ? trial.lang : getCourt().lang);
     if (mine === session) submitText(text);
   } catch (e) {
-    if (mine === session) set({ phase: before, error: { message: errorMessage(e), retry: null } });
+    if (mine === session) set({ phase: before, error: { message: errorMessage(e), retry: null, needsKey: isKeyProblem(e) } });
   }
 }
 
@@ -104,7 +105,7 @@ async function crossExamine(): Promise<void> {
       await deliberate();
     }
   } catch (e) {
-    if (mine === session) set({ error: { message: errorMessage(e), retry: () => void crossExamine() } });
+    if (mine === session) set({ error: { message: errorMessage(e), retry: () => void crossExamine(), needsKey: isKeyProblem(e) } });
   }
 }
 
@@ -135,7 +136,7 @@ async function deliberate(): Promise<void> {
     set({ phase: "done", recordId: id });
     void say(res.judgment, lang, judge);
   } catch (e) {
-    if (mine === session) set({ error: { message: errorMessage(e), retry: () => void deliberate() } });
+    if (mine === session) set({ error: { message: errorMessage(e), retry: () => void deliberate(), needsKey: isKeyProblem(e) } });
   }
 }
 

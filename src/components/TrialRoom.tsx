@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { JUDGES, MAX_QUESTIONS } from "@/lib/court/bench";
 import { rupees } from "@/lib/court/format";
+import { askForKey } from "@/lib/court/key";
 import { resetTrial, submitClip, submitText, useTrial } from "@/lib/court/trial";
 import type { Trial } from "@/lib/court/trial";
 import { useCourt } from "@/lib/court/store";
@@ -82,13 +83,19 @@ function Stage({ trial }: { trial: Trial }) {
   const judge = JUDGES[judgeId];
 
   if (trial.error?.retry) {
+    const { retry, needsKey } = trial.error;
     return (
       <Layout>
         <div className="enter">
           <h1 className="display text-6xl md:text-8xl">The hearing was interrupted</h1>
           <p className="mt-5 text-lg">{trial.error.message}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-gold" onClick={trial.error.retry}>
+            {needsKey && (
+              <button type="button" className="btn btn-gold" onClick={() => askForKey(retry)}>
+                Use another key
+              </button>
+            )}
+            <button type="button" className={`btn ${needsKey ? "btn-line" : "btn-gold"}`} onClick={retry}>
               Try again
             </button>
             <button type="button" className="btn btn-line" onClick={resetTrial}>
@@ -222,7 +229,12 @@ function Working({ judge, title }: { judge: Trial["judge"]; title: string }) {
 function SpeechError({ trial }: { trial: Trial }) {
   return trial.error ? (
     <p role="alert" className="mb-3 font-semibold text-accent">
-      {trial.error.message}
+      {trial.error.message}{" "}
+      {trial.error.needsKey && (
+        <button type="button" className="underline underline-offset-4" onClick={() => askForKey()}>
+          Use another key
+        </button>
+      )}
     </p>
   ) : null;
 }
